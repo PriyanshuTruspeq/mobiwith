@@ -7,16 +7,27 @@
  *   1. Resolve the PO destination config (SMTP_MOBI_PO_DEV) once. It supplies
  *      BOTH the SMTP transport and the mail.po.approval.rule.* routing rules.
  *   2. Read the new purchase orders from S/4HANA over the S4HANA_MOBI
- *      destination (PO CDS view, header + items in one round trip).
+ *      destination (PO CDS view) using STREAMING pagination — one page in
+ *      memory at a time, mailed, then discarded.
  *   3. Normalise every header/item row into the exact field set the mail needs
  *      (PoFieldMapper) and derive missing money fields.
- *   4. Drop POs that were already mailed (PoMailLogRepository).
+ *   4. Drop POs that were already mailed (PoMailLogRepository + batch
+ *      workflow checkpoint getMany — NOT an N+1 per-PO get loop).
  *   5. Resolve recipients from the routing rule. Level 1 is notified on
  *      creation; later levels are notified after S/4HANA My Inbox increments
  *      the completed workflow-task count. AUTO_APPROVE documents are skipped.
- *   6. Build the HTML mail (PoMailTemplate) and send it (PoMailSender).
+ *   6. Build the HTML mail (PoMailTemplate) and send it (PoMailSender) in
+ *      parallel batches bounded by PO_MAIL_MAIL_BATCH_SIZE (1 = sequential).
  *   7. Record the outcome. A mail failure never fails the run — it is reported
  *      in the result and, optionally, to the operations fallback address.
+ *
+ * MEMORY SAFETY (1 GB):
+ *   • Streaming scan — only one page of rows is in memory at a time.
+ *   • Row cap (PO_MAIL_MAX_ROWS_PER_RUN) stops pagination early.
+ *   • PO per-run cap (PO_MAIL_MAX_PO_PER_RUN) bounds total work per tick.
+ *   • Mail batch size (PO_MAIL_MAIL_BATCH_SIZE) bounds concurrent mails.
+ *   • Batch dedup (getMany) — one DB query for all POs, not N+1.
+ *   • The workflow poll is DECOUPLED from the scan (separate timer).
  */
 
 const { v4: uuid } = require('uuid');
@@ -56,8 +67,8 @@ class PoMailService {
    * @param {Date}   [args.fromDate]       created-on lower bound (inclusive)
    * @param {Date}   [args.toDate]         created-on upper bound (exclusive)
    * @param {number} [args.lookbackDays]   used when fromDate is absent
-   * @param {string} [args.companyCode]    optional filter
-   * @param {string} [args.documentType]   optional filter
+   * @param {string} [args.companyCode]    optional filter (overrides env)
+   * @param {string} [args.documentType]   optional filter (overrides env)
    * @param {boolean}[args.dryRun]         resolve + build, do not send, do not log
    * @param {boolean}[args.force]           ignore the already-mailed log
    * @param {string} [args.actor]
@@ -67,6 +78,22 @@ class PoMailService {
     const startedAt = new Date();
     const dryRun = args.dryRun === true;
     const actor = args.actor || Constants.SYSTEM_USER;
+
+    // Recovery: report any checkpoint rows left in SENDING by a crash or DB
+    // disconnection between claim and finalize.
+    try {
+      const stale = await this.workflowProgress.findStaleSending();
+      if (stale && stale.length) {
+        console.warn(
+          `[PoMailService] Startup recovery: ${stale.length} PO checkpoint(s) stuck in SENDING. ` +
+          'Leaving them in SENDING to block duplicate sends.'
+        );
+      }
+    } catch (error) {
+      console.warn(
+        `[PoMailService] Startup recovery (findStaleSending) failed: ${error.message}.`
+      );
+    }
 
     const result = {
       runId,
@@ -99,19 +126,7 @@ class PoMailService {
       parseErrors: routing.parseErrors
     };
 
-    // Poll existing S/4 workflow tasks on every scheduled/manual run. This is
-    // notification-only; the actual approval remains in S/4HANA My Inbox.
-    if (!dryRun) {
-      await this._pollS4WorkflowProgress({ routing, smtpConfig });
-    }
-
     // 2. Date range: explicit > overlapping watermark > lookback.
-    //
-    // YY1_PO_EMAIL exposes CreationDate as a date-only S/4 business date. Its
-    // calendar may differ from the local email/display timezone around
-    // midnight (for example, S/4 can still report yesterday while India is
-    // already on tomorrow). Keep the scan's calendar configurable separately
-    // from PO_MAIL_TIME_ZONE, which is used only for rendered email dates.
     const creationDateTimeZone = String(
       process.env.PO_MAIL_CREATION_DATE_TIME_ZONE || Constants.TIME_ZONE
     ).trim();
@@ -124,68 +139,54 @@ class PoMailService {
       || (todayOnly ? daysAgoStart(1, creationDateTimeZone) : overlapFromDate)
       || daysAgoStart(args.lookbackDays ?? Constants.DEFAULT_LOOKBACK_DAYS, creationDateTimeZone);
     const toDate = args.toDate || null;
+
+    const companyCodes = this._companyCodes(args);
+    const documentTypes = this._documentTypes(args);
+
+    const { formatDateTime: fmtDT } = require('../utils/PoDateUtil');
     console.log(
       `[PoMailService] PO scan window: mode=${Constants.MAIL_WINDOW_MODE}, ` +
       `field=${Constants.CREATED_ON_FIELD}, timezone=${creationDateTimeZone}, ` +
-      `from=${fromDate.toISOString()}, to=${toDate ? toDate.toISOString() : 'open'}.`
+      `from=${fmtDT(fromDate, creationDateTimeZone)}, to=${toDate ? fmtDT(toDate, creationDateTimeZone) : 'open'}.`
     );
     result.range = args.purchaseOrder
       ? { purchaseOrder: args.purchaseOrder }
       : { from: fromDate.toISOString(), to: toDate ? toDate.toISOString() : null };
 
-    // 3. Read from S/4HANA.
-    const fetched = await this.client.getPurchaseOrders({
-      fromDate,
-      toDate,
-      purchaseOrder: args.purchaseOrder || '',
-      companyCode: args.companyCode || '',
-      documentType: args.documentType || ''
-    });
-    result.degraded = Boolean(fetched.degraded);
-    const windowTruncated = Boolean(fetched.truncated);
-    result.truncated = windowTruncated;
-    result.read = (fetched.rows || []).length;
-    if (!result.read) {
-      result.message = windowTruncated
-        ? 'Read window truncated before any row was read — watermark held, retrying next tick.'
-        : 'No purchase order found for the selected range.';
-      result.finishedAt = new Date().toISOString();
-      if (!windowTruncated) this.repository.setLastRunWatermark(startedAt);
-      return result;
-    }
-
-    // 4. Normalise + group the flat rows into PO objects (header + items).
-    const purchaseOrders = this._groupAndNormalize(fetched.rows);
-
-    // 5. De-duplicate against the mail log and the existing S/4 workflow
-    // checkpoint. The workflow table is also a persistent marker that the
-    // initial notification was sent, so a restart does not re-mail a recent
-    // multi-level PO when the optional mail-log entity is not deployed.
-    let alreadySent = new Set();
+    // Shared run cap: bounds total POs processed across fast trigger + all pages.
+    const runCap = { processed: 0, max: this._maxPoPerRun(), capped: false };
+    const alreadySent = new Set();
     const workflowTracked = new Set();
     let workflowCheckUnavailable = false;
-    if (!args.force) {
-      alreadySent = await this.repository.filterAlreadySent(
-        purchaseOrders.map((po) => ({ poNumber: po.poNumber, companyCode: po.companyCode }))
-      );
+    let rowCapped = false;
+    let totalRowsRead = 0;
 
-      for (const po of purchaseOrders) {
-        const key = `${po.companyCode}|${po.poNumber}`;
-        if (!po.poNumber || alreadySent.has(key)) continue;
-        try {
-          const checkpoint = await this.workflowProgress.get(po.poNumber, po.companyCode);
-          if (checkpoint) workflowTracked.add(key);
-        } catch (error) {
-          console.warn(
-            `[PoMailService] Persistent PO-mail duplicate check unavailable for PO ${po.poNumber}: ${error.message}`
-          );
-          // Fail closed for live runs: without the persistent workflow checkpoint,
-          // this process cannot prove that a candidate is genuinely new. Sending
-          // here could re-mail every same-day PO after a restart.
-          workflowCheckUnavailable = true;
-          break;
-        }
-      }
+    // ── Fast trigger: read only page 1, mail new POs immediately ──────
+    // Newest POs sort to the top, so page 1 catches new POs without
+    // waiting for a full paginated scan. This is the "trigger within 2 min"
+    // path — the first tick after boot mails any new PO within ~1 min.
+    const fastResult = await this._fastTriggerScan({
+      fromDate, toDate, companyCodes, documentTypes,
+      routing, smtpConfig, runId, actor, dryRun, startedAt,
+      alreadySent, workflowTracked, runCap, result
+    });
+    if (fastResult.workflowCheckUnavailable) workflowCheckUnavailable = true;
+    if (fastResult.rowCapped) rowCapped = true;
+
+    // If a single PO is requested, skip the full scan.
+    if (args.purchaseOrder) {
+      // Already handled by fast trigger — single PO is on page 1.
+    } else {
+      // ── Full streaming scan: pages 2+ for catch-up ────────────────
+      const scanState = { totalRowsRead: 0, rowCapped: false, workflowCheckUnavailable };
+      const scanResult = await this._streamingScan({
+        fromDate, toDate, companyCodes, documentTypes,
+        routing, smtpConfig, runId, actor, dryRun, startedAt,
+        alreadySent, workflowTracked, scanState,
+        runCap, result
+      });
+      if (scanResult.workflowCheckUnavailable) workflowCheckUnavailable = true;
+      if (scanResult.rowCapped) rowCapped = true;
     }
 
     if (workflowCheckUnavailable && !dryRun && !args.force) {
@@ -196,36 +197,11 @@ class PoMailService {
       return result;
     }
 
-    const pending = purchaseOrders.filter((po) => {
-      if (!po.poNumber) return false;
-      const key = `${po.companyCode}|${po.poNumber}`;
-      if (alreadySent.has(key) || workflowTracked.has(key)) {
-        result.skippedAlreadySent += 1;
-        if (workflowTracked.has(key)) {
-          console.log(`[PoMailService] PO ${po.poNumber}: existing workflow checkpoint; skipping duplicate initial mail.`);
-        }
-        return false;
-      }
-      return true;
-    });
-    result.new = pending.length;
-
-    // 6./7. Route + mail each pending PO. Failures are collected, never thrown.
-    for (const po of pending) {
-      const outcome = await this._processOne({ po, routing, smtpConfig, runId, actor, dryRun, startedAt });
-      result.purchaseOrders.push(outcome.entry);
-      if (outcome.status === 'SENT') result.mailed += 1;
-      else if (outcome.status === 'DRY_RUN') result.dryRunPrepared += 1;
-      else if (outcome.status === 'AUTO_APPROVED') result.skippedAutoApprove += 1;
-      else if (outcome.status === 'NO_APPROVER' || outcome.status === 'NO_RULE') result.skippedNoApprover += 1;
-      else result.failed += 1;
-    }
-
     result.finishedAt = new Date().toISOString();
     if (!dryRun) {
-      if (windowTruncated) {
+      if (rowCapped) {
         console.warn(
-          `[PoMailService] run ${runId}: watermark HELD — the CreationDate window was not fully read; ` +
+          `[PoMailService] run ${runId}: watermark HELD — row cap reached; ` +
           'unread POs are retried on the next tick (no PO will be skipped).'
         );
       } else {
@@ -235,6 +211,91 @@ class PoMailService {
     result.message = this._summarize(result);
     console.log(`[PoMailService] run ${runId}: ${result.message}`);
     return result;
+  }
+
+  /**
+   * Fast trigger: read ONLY page 1 and mail new POs immediately.
+   * Newest POs sort to the top, so this catches new POs without a full scan.
+   */
+  async _fastTriggerScan({ fromDate, toDate, companyCodes, documentTypes, routing, smtpConfig, runId, actor, dryRun, startedAt, alreadySent, workflowTracked, runCap, result }) {
+    try {
+      const fetchResult = await this.client.getPurchaseOrdersPaged({
+        fromDate,
+        toDate,
+        companyCode: companyCodes,
+        documentType: documentTypes,
+        firstPageOnly: true,
+        pageProcessor: async (pageRows) => {
+          if (pageRows.length === 0) return;
+          const outcome = await this._mailFromRows({
+            rows: pageRows,
+            routing, smtpConfig, runId, actor, dryRun, startedAt,
+            alreadySent, workflowTracked,
+            workflowCheckUnavailable: false,
+            force: false,
+            runCap
+          });
+          this._mergeOutcome(outcome, result);
+        }
+      });
+      result.read += fetchResult.rows;
+    } catch (error) {
+      console.warn(`[PoMailService] Fast trigger scan skipped: ${error.message}`);
+    }
+    return { workflowCheckUnavailable: false, rowCapped: false };
+  }
+
+  /**
+   * Full streaming scan: reads pages 2+ in a streaming loop, mailing each
+   * page and discarding rows. Stops at the row cap or when the window is
+   * exhausted. Only one page is in memory at a time.
+   *
+   * scanState tracks totalRowsRead / rowCapped / workflowCheckUnavailable
+   * across pages and is mutated in place by the pageProcessor.
+   */
+  async _streamingScan({ fromDate, toDate, companyCodes, documentTypes, routing, smtpConfig, runId, actor, dryRun, startedAt, alreadySent, workflowTracked, scanState, runCap, result }) {
+    try {
+      const fetchResult = await this.client.getPurchaseOrdersPaged({
+        fromDate,
+        toDate,
+        companyCode: companyCodes,
+        documentType: documentTypes,
+        firstPageOnly: false,
+        pageProcessor: async (pageRows) => {
+          scanState.totalRowsRead += pageRows.length;
+          if (scanState.totalRowsRead >= this._maxRowsPerRun()) {
+            scanState.rowCapped = true;
+            return true;  // stop pagination
+          }
+          const outcome = await this._mailFromRows({
+            rows: pageRows,
+            routing, smtpConfig, runId, actor, dryRun, startedAt,
+            alreadySent, workflowTracked,
+            workflowCheckUnavailable: false,
+            force: false,
+            runCap
+          });
+          if (outcome.workflowCheckUnavailable) scanState.workflowCheckUnavailable = true;
+          this._mergeOutcome(outcome, result);
+        }
+      });
+      result.read += fetchResult.rows;
+    } catch (error) {
+      console.warn(`[PoMailService] Full scan skipped: ${error.message}`);
+    }
+    return { workflowCheckUnavailable: scanState.workflowCheckUnavailable, rowCapped: scanState.rowCapped };
+  }
+
+  /** Merge a _mailFromRows outcome into the run result. */
+  _mergeOutcome(outcome, result) {
+    result.new += outcome.new;
+    result.mailed += outcome.mailed;
+    result.dryRunPrepared += outcome.dryRunPrepared;
+    result.skippedAlreadySent += outcome.skippedAlreadySent;
+    result.skippedAutoApprove += outcome.skippedAutoApprove;
+    result.skippedNoApprover += outcome.skippedNoApprover;
+    result.failed += outcome.failed;
+    result.purchaseOrders.push(...outcome.purchaseOrders);
   }
 
   /**
@@ -266,7 +327,200 @@ class PoMailService {
     };
   }
 
+  /**
+   * Workflow poll — checks approval progress for all active POs and sends
+   * next-level/completion/rejection mails. Called independently by
+   * PoAutoScheduler on its own timer, DECOUPLED from the scan.
+   */
+  async pollS4WorkflowProgress() {
+    if (this._s4WorkflowPollInFlight) {
+      console.warn('[PoMailService] S/4 workflow poll already in progress; skipping overlapping poll.');
+      return;
+    }
+    this._s4WorkflowPollInFlight = true;
+    try {
+      const smtpConfig = await this.sender.config();
+      const routing = this.Routing.fromConfig(smtpConfig);
+      await this._pollS4WorkflowProgressCore({ routing, smtpConfig });
+    } catch (error) {
+      console.error(`[PoMailService] S/4 workflow poll failed: ${error.message}`);
+    } finally {
+      this._s4WorkflowPollInFlight = false;
+    }
+  }
+
   /* ── internals ──────────────────────────────────────────────────────── */
+
+  /**
+   * Mail a batch of rows: group, dedup (batch), route, and send in
+   * parallel batches. The per-run PO cap bounds total work.
+   */
+  async _mailFromRows({ rows, routing, smtpConfig, runId, actor, dryRun, startedAt, alreadySent, workflowTracked, workflowCheckUnavailable, force, runCap }) {
+    const outcome = {
+      new: 0,
+      mailed: 0,
+      dryRunPrepared: 0,
+      skippedAlreadySent: 0,
+      skippedAutoApprove: 0,
+      skippedNoApprover: 0,
+      failed: 0,
+      purchaseOrders: [],
+      workflowCheckUnavailable,
+      capped: false,
+      remaining: 0
+    };
+
+    const purchaseOrders = this._groupAndNormalize(rows || []);
+    if (!purchaseOrders.length) return outcome;
+
+    // Batch dedup: one filterAlreadySent call + one getMany call for all POs.
+    if (!force) {
+      const fresh = await this.repository.filterAlreadySent(
+        purchaseOrders.map((po) => ({ poNumber: po.poNumber, companyCode: po.companyCode }))
+      );
+      for (const key of fresh) alreadySent.add(key);
+
+      try {
+        const tracked = await this.workflowProgress.getMany(
+          purchaseOrders.map((po) => ({ poNumber: po.poNumber, companyCode: po.companyCode }))
+        );
+        for (const po of purchaseOrders) {
+          const key = `${po.companyCode}|${po.poNumber}`;
+          if (!po.poNumber || alreadySent.has(key)) continue;
+          if (tracked.has(key)) workflowTracked.add(key);
+        }
+      } catch (error) {
+        console.warn(
+          `[PoMailService] Persistent PO-mail duplicate check unavailable: ${error.message}`
+        );
+        workflowCheckUnavailable = true;
+        outcome.workflowCheckUnavailable = true;
+      }
+    }
+
+    if (workflowCheckUnavailable && !dryRun && !force) {
+      console.warn(
+        `[PoMailService] run ${runId}: workflow checkpoint DB unavailable — ` +
+        `skipping ${purchaseOrders.length} PO(s) this tick to avoid a DB retry storm; ` +
+        'will retry on the next tick when DB access is restored (watermark held).'
+      );
+      return outcome;
+    }
+
+    const pending = purchaseOrders.filter((po) => {
+      if (!po.poNumber) return false;
+      const key = `${po.companyCode}|${po.poNumber}`;
+      if (alreadySent.has(key) || workflowTracked.has(key)) {
+        outcome.skippedAlreadySent += 1;
+        if (workflowTracked.has(key)) {
+          console.log(`[PoMailService] PO ${po.poNumber}: existing workflow checkpoint; skipping duplicate initial mail.`);
+        }
+        return false;
+      }
+      return true;
+    });
+    outcome.new = pending.length;
+
+    // Bound the work PER RUN (not per page).
+    const cap = runCap || { processed: 0, max: this._maxPoPerRun(), capped: false };
+    const toProcess = [];
+    for (const po of pending) {
+      if (cap.processed >= cap.max) { cap.capped = true; break; }
+      cap.processed += 1;
+      toProcess.push(po);
+    }
+    outcome.remaining = Math.max(0, pending.length - toProcess.length);
+    outcome.capped = cap.capped;
+    if (outcome.capped) {
+      console.log(
+        `[PoMailService] run ${runId}: capped at ${cap.max} PO(s) this tick; ` +
+        `${outcome.remaining} PO(s) remain and will be processed on the next tick (watermark held).`
+      );
+    }
+
+    // Route + mail each pending PO in parallel batches.
+    // _processOne always resolves (never throws), so Promise.all is safe.
+    const batchSize = this._mailBatchSize();
+    for (let i = 0; i < toProcess.length; i += batchSize) {
+      const batch = toProcess.slice(i, i + batchSize);
+      const results = await Promise.all(
+        batch.map((po) =>
+          this._processOne({ po, routing, smtpConfig, runId, actor, dryRun, startedAt })
+        )
+      );
+      for (const res of results) {
+        outcome.purchaseOrders.push(res.entry);
+        if (res.status === 'SENT') outcome.mailed += 1;
+        else if (res.status === 'DRY_RUN') outcome.dryRunPrepared += 1;
+        else if (res.status === 'AUTO_APPROVED') outcome.skippedAutoApprove += 1;
+        else if (res.status === 'NO_APPROVER' || res.status === 'NO_RULE') outcome.skippedNoApprover += 1;
+        else outcome.failed += 1;
+      }
+    }
+
+    return outcome;
+  }
+
+  /** Max POs to process (mail + log + checkpoint) in a single run. */
+  _maxPoPerRun() {
+    const n = Number(process.env.PO_MAIL_MAX_PO_PER_RUN);
+    return Number.isFinite(n) && n > 0 ? n : 50;
+  }
+
+  /**
+   * Max ROWS to read in a single scan before stopping pagination.
+   * Even with streaming, reading the full 2-day window (100K+ rows) on the
+   * first run / after every restart exhausts memory and DB connections,
+   * causing OOM (exit 137). This ceiling bounds the read to a safe batch.
+   */
+  _maxRowsPerRun() {
+    const n = Number(process.env.PO_MAIL_MAX_ROWS_PER_RUN);
+    return Number.isFinite(n) && n > 0 ? n : 5000;
+  }
+
+  /**
+   * Number of POs to mail IN PARALLEL within one batch.
+   * Set to 1 for Approach 2 (buffered sequential, 1 GB safe).
+   */
+  _mailBatchSize() {
+    const n = Number(process.env.PO_MAIL_MAIL_BATCH_SIZE);
+    return Number.isFinite(n) && n > 0 ? n : 5;
+  }
+
+  /**
+   * Max POs to poll for workflow progress in a single poll tick.
+   * Each PO costs 2 S/4 OData calls + a mail build + DB writes. Polling
+   * thousands of POs in one tick accumulates memory and crashes the
+   * instance (exit 137). The cap bounds the work per tick.
+   */
+  _maxPollPerRun() {
+    const n = Number(process.env.PO_MAIL_MAX_POLL_PER_RUN);
+    return Number.isFinite(n) && n > 0 ? n : 10;
+  }
+
+  /**
+   * Company code filter for the S/4 scan. Reads PO_MAIL_COMPANY_CODES env var
+   * as a comma-separated list (e.g. "1000,2000,3000"). When set, the scan only
+   * reads POs for those company codes, reducing rows returned by S/4.
+   */
+  _companyCodes(args = {}) {
+    if (args.companyCode) return args.companyCode;
+    const raw = String(process.env.PO_MAIL_COMPANY_CODES || '').trim();
+    if (!raw) return '';
+    return raw.split(',').map((c) => c.trim()).filter(Boolean);
+  }
+
+  /**
+   * Document type filter for the S/4 scan. Reads PO_MAIL_DOCUMENT_TYPES env var
+   * as a comma-separated list (e.g. "ZSER,ZASS,ZREC,NB"). When set, the scan
+   * only reads POs for those document types, reducing rows returned by S/4.
+   */
+  _documentTypes(args = {}) {
+    if (args.documentType) return args.documentType;
+    const raw = String(process.env.PO_MAIL_DOCUMENT_TYPES || '').trim();
+    if (!raw) return '';
+    return raw.split(',').map((t) => t.trim()).filter(Boolean);
+  }
 
   /**
    * One PO: route -> recipients -> template -> send -> log.
@@ -300,7 +554,6 @@ class PoMailService {
       return { status: base.status, entry: base };
     }
 
-    // ZTRP-style documents need no approval -> no mail.
     if (routing.isAutoApprove(rule)) {
       base.status = 'AUTO_APPROVED';
       await this._log({ base, po, actor, runId, dryRun });
@@ -317,9 +570,6 @@ class PoMailService {
     }
     base.recipients = recipients;
 
-    // Remarks come from the S/4HANA PurchaseOrderNote PlainLongText field.
-    // Keep the legacy CDS header text as a fallback if the note is absent or
-    // the secondary API request is unavailable.
     await this._enrichRemarks(po);
 
     const logo = await this.sender.logoAttachment();
@@ -343,7 +593,6 @@ class PoMailService {
     });
 
     const sendResult = await this.sender.send({
-      // Mail header form (comma-separated string), never an array.
       to: recipients.join(', '),
       cc: [],
       bcc: [],
@@ -352,8 +601,6 @@ class PoMailService {
       dryRun
     });
 
-    // dryRun is checked first so a dry run can never be counted as "mailed",
-    // whatever the transport reports.
     if (dryRun || sendResult.dryRun) {
       base.status = 'DRY_RUN';
       base.subject = subject;
@@ -374,9 +621,7 @@ class PoMailService {
   }
 
   /**
-   * Save a persistent marker after the initial mail succeeds. The existing
-   * workflow table is used for both multi-level checkpoints and one-level
-   * sent-state protection; no additional CDS entity is required.
+   * Save a persistent marker after the initial mail succeeds.
    */
   async _initializeS4WorkflowProgress({ po, rule, routing }) {
     const chain = routing.approvalChain(rule) || [];
@@ -391,8 +636,7 @@ class PoMailService {
     if (!hasCounter && chain.length >= 2) {
       console.warn(
         `[PoMailService] S/4 workflow counter missing for PO ${po.poNumber}; ` +
-        'saving a persistent initial-mail marker with baseline 0, but later-level detection requires ' +
-        'NmbrOfCmpltdWrkflwDialogTasks in the CDS view.'
+        'saving a persistent initial-mail marker with baseline 0.'
       );
     }
 
@@ -410,25 +654,6 @@ class PoMailService {
     }
   }
 
-  /**
-   * Detect S/4 My Inbox approvals by polling the completed-task counter.
-   * A counter increase from N means level N+1 is next, using the routing
-   * chain from the mail destination. No PO-specific approvers or tax/workflow
-   * values are hardcoded here.
-   */
-  async _pollS4WorkflowProgress(args) {
-    if (this._s4WorkflowPollInFlight) {
-      console.warn('[PoMailService] S/4 workflow poll already in progress; skipping overlapping poll.');
-      return;
-    }
-    this._s4WorkflowPollInFlight = true;
-    try {
-      return await this._pollS4WorkflowProgressCore(args);
-    } finally {
-      this._s4WorkflowPollInFlight = false;
-    }
-  }
-
   async _pollS4WorkflowProgressCore({ routing, smtpConfig }) {
     let states;
     try {
@@ -438,7 +663,21 @@ class PoMailService {
       return;
     }
 
-    for (const state of states || []) {
+    // Cap the number of POs polled per tick. Each PO costs 2 S/4 OData calls
+    // (getPurchaseOrders + getPurchaseOrderProcessingStatus) plus a mail build
+    // and DB writes. Polling thousands of POs in one tick accumulates memory
+    // and crashes the instance (exit 137). The cap bounds the work; remaining
+    // POs are polled on the next tick (they stay ACTIVE until processed).
+    const pollCap = this._maxPollPerRun();
+    const statesToProcess = (states || []).slice(0, pollCap);
+    if ((states || []).length > pollCap) {
+      console.log(
+        `[PoMailService] S/4 workflow poll: capped at ${pollCap} PO(s) this tick; ` +
+        `${(states || []).length - pollCap} PO(s) remain and will be polled on the next tick.`
+      );
+    }
+
+    for (const state of statesToProcess) {
       const poNumber = String(state.PO_NUMBER || '');
       const companyCode = String(state.COMPANY_CODE || '');
       try {
@@ -453,16 +692,9 @@ class PoMailService {
         );
         if (!row) continue;
 
-        // Prefer the standard S/4 PO API status on every poll. The custom
-        // YY1 view may report a completed-looking value after a My Inbox
-        // rejection; trusting that value could incorrectly send the next level.
-        // If the authoritative API read fails/returns blank, fail closed rather
-        // than using a possibly stale view status to advance the workflow.
         let statusRow = row;
         let status = '';
         if (typeof this.client.getPurchaseOrderProcessingStatus === 'function') {
-          // Do not fall back to a possibly stale custom-view status when the
-          // authoritative API is available but its read fails or is blank.
           statusRow = { ...row };
           for (const field of new Set([
             Constants.PROCESSING_STATUS_FIELD,
@@ -485,8 +717,6 @@ class PoMailService {
             );
           }
         } else {
-          // Compatibility path for test clients or integrations without the
-          // standard PO API method; the production S4PoClient provides it.
           status = Mapper.HEADER.purchasingProcessingStatus(row);
         }
         const completedTasks = Mapper.HEADER.completedWorkflowDialogTasks(row);
@@ -509,18 +739,6 @@ class PoMailService {
         const chain = routing.approvalChain(rule) || [];
         const documentType = state.DOCUMENT_TYPE || Mapper.HEADER.documentType(row);
 
-        // Rejection is terminal and takes precedence over task-count increases.
-        // Prefer the standard API's rejected code. The YY1 workflow counters
-        // also provide a rejection signal: when a newly completed task leaves
-        // fewer than all configured approval levels complete and S/4 reports
-        // zero active tasks, the workflow has ended before the next approver.
-        // Do not infer rejection from zero active tasks after all levels have
-        // completed, or when S/4 affirmatively reports final approval.
-        // A rejection signal from EITHER source is terminal. The standard API
-        // is preferred for progression, but right after a My Inbox rejection it
-        // can briefly fail or still report an active status while the custom
-        // view already shows 08. Trusting only the API in that window would let
-        // a task-count increase send a next-level mail after the rejection.
         const rejectedByStatus = Mapper.HEADER.isRejected(statusRow)
           || Mapper.HEADER.isRejected(row);
         const rejectedByWorkflowEnd = completedTasks !== null
@@ -544,7 +762,7 @@ class PoMailService {
           });
           if (!rejection.ok) {
             console.error(`[PoMailService] Rejection notice for PO ${poNumber} failed: ${rejection.error}`);
-            continue; // Leave ACTIVE so the next poll retries delivery.
+            continue;
           }
           await this.workflowProgress.advance({
             poNumber,
@@ -561,8 +779,6 @@ class PoMailService {
 
         if (completedTasks === null || completedTasks <= lastCompletedTasks) continue;
 
-        // Require the S/4 processing status before advancing. Without it, a
-        // rejected task could look identical to an approval-counter increase.
         if (!status) {
           console.warn(
             `[PoMailService] PO ${poNumber}: workflow counter increased but ` +
@@ -589,10 +805,6 @@ class PoMailService {
           continue;
         }
 
-        // Catch up every sequential stage if S/4's task count advanced by
-        // more than one between polls. For a three-level PO: count 1 sends
-        // Level 2; count 2 sends Level 3; count 3 sends completion only after
-        // S/4 reports an affirmative final-approved processing status.
         let retryThisPo = false;
         for (let observedCompleted = lastCompletedTasks + 1;
           observedCompleted <= completedTasks;
@@ -616,7 +828,7 @@ class PoMailService {
             if (!completion.ok) {
               console.error(`[PoMailService] Completion notification for PO ${poNumber} failed: ${completion.error}`);
               retryThisPo = true;
-              break; // Keep the previous checkpoint so the next poll can retry.
+              break;
             }
 
             await this.workflowProgress.advance({
@@ -634,12 +846,6 @@ class PoMailService {
 
           const nextLevel = observedCompleted + 1;
 
-          // When the standard status is still 03 (in workflow), require an
-          // active task before advancing to another approver. Status 05 is the
-          // user's confirmed approval-stage signal, so a task-count increase
-          // with 05 can notify the next level even if the active-task counter
-          // has not refreshed yet. Final completion is handled only when the
-          // completed count reaches the configured chain length.
           if (observedCompleted === completedTasks
             && observedCompleted < chain.length
             && Mapper.HEADER.isActiveWorkflowStatus(statusRow)) {
@@ -666,7 +872,7 @@ class PoMailService {
           if (!sent.ok) {
             console.error(`[PoMailService] Level ${nextLevel} notification for PO ${poNumber} failed: ${sent.error}`);
             retryThisPo = true;
-            break; // Keep this stage's checkpoint so the next poll retries it.
+            break;
           }
 
           await this.workflowProgress.advance({
@@ -730,12 +936,6 @@ class PoMailService {
     }
   }
 
-  /**
-   * Stable key for an item row so repeated rows from an expanded/joined OData
-   * response do not create repeated lines in the email. SAP PO item numbers
-   * are the primary identity; a row signature is used when the item number is
-   * not present in the CDS projection.
-   */
   _itemRowIdentity(row) {
     const itemNumber = Mapper.firstPresent(row, [
       'PurchaseOrderItem', 'ItemNumber', 'Item', 'PO_ITEM', 'EBELP', 'LineItem', 'ItemNo'
@@ -759,10 +959,6 @@ class PoMailService {
     return `row:${signature}`;
   }
 
-  /**
-   * Numeric sort value of an item row's SAP item number (00010 → 10), or
-   * null when the row carries no recognisable item number.
-   */
   _itemSortValue(row) {
     const itemNumber = Mapper.firstPresent(row, [
       'PurchaseOrderItem', 'ItemNumber', 'Item', 'PO_ITEM', 'EBELP', 'LineItem', 'ItemNo'
@@ -772,12 +968,6 @@ class PoMailService {
     return Number.isFinite(numeric) ? numeric : null;
   }
 
-  /**
-   * Order item rows exactly as SAP numbers them (00010, 00020, 00030 …),
-   * regardless of the order the flat CDS view returned them. Rows without a
-   * recognisable item number keep their original relative order after the
-   * numbered ones — no ordering is hardcoded, it comes from the data.
-   */
   _sortItemRows(itemRows = []) {
     return itemRows
       .map((row, index) => ({ row, index }))
@@ -787,20 +977,15 @@ class PoMailService {
         if (av !== null && bv !== null) {
           if (av !== bv) return av - bv;
         } else if (av !== null) {
-          return -1; // numbered items first
+          return -1;
         } else if (bv !== null) {
           return 1;
         }
-        return a.index - b.index; // stable: keep the view's order
+        return a.index - b.index;
       })
       .map((entry) => entry.row);
   }
 
-  /**
-   * Group the OData rows into one PO per number, then normalise.
-   * Handles both a header/item CDS view (expand) and a flat per-item view,
-   * while de-duplicating each PO item by its SAP item number.
-   */
   _groupAndNormalize(rows = []) {
     const grouped = new Map();
 
@@ -828,11 +1013,8 @@ class PoMailService {
       const group = getGroup(poNumber, row);
 
       if (itemRows.length) {
-        // Header row carrying its items (expand). The same expanded item set
-        // can recur on multiple rows after CDS joins; add each item only once.
         addItemsOnce(group, itemRows);
       } else {
-        // Flat row: the row itself is one item (header fields are repeated).
         addItemsOnce(group, [row]);
       }
     }
@@ -844,14 +1026,11 @@ class PoMailService {
     return list;
   }
 
-  /** Map one S/4HANA row set onto the exact field set the mail template needs. */
   _normalize(header, itemRows = []) {
     const currency = Mapper.HEADER.currency(header);
     const moneyDecimals = Mapper.HEADER.currencyDecimals(header) || 2;
     const qtyDecimals = Mapper.HEADER.quantityDecimals(header) || 3;
 
-    // Render line items in SAP item-number order (Sl. No 1, 2, 3 …) even when
-    // the flat view returned the rows in a different sequence.
     const orderedItemRows = this._sortItemRows(itemRows);
 
     const items = orderedItemRows.map((row, index) => {
@@ -860,7 +1039,6 @@ class PoMailService {
       const unitPrice = Mapper.ITEM.unitPrice(row);
       const mappedTaxPercent = Mapper.ITEM.taxPercent(row);
 
-      // Derive whatever the CDS view does not deliver, so the mail is complete.
       const basePrice = Mapper.round(
         Mapper.ITEM.basePrice(row) || (quantity * unitPrice) / (priceUnit || 1),
         moneyDecimals
@@ -870,8 +1048,6 @@ class PoMailService {
         moneyDecimals
       );
       const total = Mapper.round(Mapper.ITEM.total(row) || basePrice + tax, moneyDecimals);
-      // If S/4 supplies tax amount but not its percentage, derive the rate.
-      // Do not show a misleading 0% when the rate is absent and tax is zero.
       const taxPercent = mappedTaxPercent !== null
         ? mappedTaxPercent
         : (basePrice > 0 && tax > 0 ? (tax / basePrice) * 100 : null);
@@ -890,19 +1066,12 @@ class PoMailService {
         basePrice: formatAmount(basePrice, currency, moneyDecimals),
         tax: formatAmount(tax, currency, moneyDecimals),
         total: formatAmount(total, currency, moneyDecimals),
-        // numeric copies for the header totals
         _basePrice: basePrice,
         _tax: tax,
         _total: total
       };
     });
 
-    // Totals are the SUM OF THE LINE ITEMS — the source of truth. On a flat
-    // PO/item CDS view a header column can repeat an item-level value (e.g.
-    // the first row's net price), which made a multi-item PO show only its
-    // first item as "Total Base Price". Header totals are therefore used ONLY
-    // when the view delivered no line items at all. No values are hardcoded:
-    // every total is derived from the rows S/4 returns.
     const sumBasePrice = items.reduce((sum, item) => sum + item._basePrice, 0);
     const sumTax = items.reduce((sum, item) => sum + item._tax, 0);
     const sumAmount = items.reduce((sum, item) => sum + item._total, 0);
@@ -945,7 +1114,6 @@ class PoMailService {
         totalTax: formatMoney(totalTax, currency, moneyDecimals),
         totalAmount: formatMoney(totalAmount, currency, moneyDecimals),
         totalAmountInWords: amountInWords(totalAmount, currency),
-        // numeric copies (useful for tests / downstream logic)
         totalBasePriceValue: totalBasePrice,
         totalTaxValue: totalTax,
         totalAmountValue: totalAmount
@@ -972,7 +1140,6 @@ class PoMailService {
       : summary;
   }
 
-  /** Build + send a notification for the S/4HANA My Inbox level. */
   async _sendLevelMail({ poNumber, companyCode, documentType, rule, chain, level, dryRun, smtpConfig }) {
     const empty = { ok: false, recipients: [], messageId: '', error: '' };
     try {
@@ -1016,11 +1183,6 @@ class PoMailService {
     }
   }
 
-  /**
-   * Send one rejection notice to configured recipients from earlier levels.
-   * A Level 1 rejection goes to its configured Level 1 recipient; no creator
-   * lookup is required.
-   */
   async _sendRejectionMail({ poNumber, companyCode, documentType, rule, chain, rejectedLevel, smtpConfig }) {
     const empty = { ok: false, recipients: [], messageId: '', error: '' };
     try {
@@ -1029,8 +1191,6 @@ class PoMailService {
       if (!po) return { ...empty, error: `PO ${poNumber} not found in the S/4 view.` };
       await this._enrichRemarks(po);
 
-      // Level 1 has no earlier approver, so notify its own configured recipient.
-      // For later rejections, notify only configured approvers from earlier levels.
       const configuredRejectingLevel = (chain || []).find(
         (entry) => Number(entry.level) === Number(rejectedLevel)
       );
@@ -1056,8 +1216,6 @@ class PoMailService {
         routing: {
           ruleId: rule.ruleId,
           action: rule.action,
-          // Keep the full configured chain for the mail's approval-flow display;
-          // the SMTP recipient list above remains limited to earlier levels.
           chain,
           sourceDestination: Constants.S4_DESTINATION,
           mailDestination: Constants.SMTP_DESTINATION
@@ -1090,7 +1248,6 @@ class PoMailService {
     }
   }
 
-  /** Send final completion notice to all configured approvers in the route. */
   async _sendCompletionMail({ poNumber, companyCode, documentType, rule, chain, smtpConfig }) {
     const empty = { ok: false, recipients: [], messageId: '', error: '' };
     try {
@@ -1099,7 +1256,6 @@ class PoMailService {
       if (!po) return { ...empty, error: `PO ${poNumber} not found in the S/4 view.` };
       await this._enrichRemarks(po);
 
-      // Final approval completion goes to all configured approvers in the route.
       const recipients = [...new Set(
         (chain || []).flatMap((entry) => entry.recipients || [])
           .map((address) => String(address || '').trim().toLowerCase())

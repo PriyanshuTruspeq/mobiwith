@@ -97,11 +97,28 @@ function isoDateInZone(date = new Date(), timeZone = DEFAULT_TIME_ZONE) {
     .format(date);
 }
 
-/** Start of today (00:00:00) in the configured time zone, as a Date. */
+/** Start of today (00:00:00) in the configured time zone, as a Date.
+ *
+ * IMPORTANT: Returns midnight in the TARGET timezone (e.g. midnight IST =
+ * 18:30 UTC previous day), NOT midnight UTC. Using midnight UTC caused POs
+ * created in the early morning IST (before 05:30 UTC) to fall outside the
+ * "today" filter and never be matched — the S/4 query returned 0 rows.
+ */
 function startOfToday(timeZone = DEFAULT_TIME_ZONE) {
-  const [y, m, d] = isoDateInZone(new Date(), timeZone).split('-').map(Number);
-  // Built in UTC so the value is stable regardless of the CF container TZ.
-  return new Date(Date.UTC(y, m - 1, d, 0, 0, 0));
+  const now = new Date();
+  const [y, m, d] = isoDateInZone(now, timeZone).split('-').map(Number);
+  // Compute the UTC offset at noon today (noon avoids DST edge cases at midnight).
+  const noonUTC = Date.UTC(y, m - 1, d, 12, 0, 0);
+  const dtf = new Intl.DateTimeFormat('en-US', {
+    timeZone,
+    hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false,
+    year: 'numeric', month: '2-digit', day: '2-digit'
+  });
+  const parts = dtf.formatToParts(new Date(noonUTC)).reduce((acc, p) => ({ ...acc, [p.type]: p.value }), {});
+  const localNoon = Date.UTC(+parts.year, +parts.month - 1, +parts.day, +(+parts.hour) % 24, +parts.minute, +parts.second);
+  const offset = localNoon - noonUTC;
+  // Midnight in target timezone = midnight UTC - offset
+  return new Date(Date.UTC(y, m - 1, d, 0, 0, 0) - offset);
 }
 
 /** now - days, floored to the start of that day in the configured time zone. */

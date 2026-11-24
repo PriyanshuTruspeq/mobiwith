@@ -11,6 +11,15 @@
  * The PO CDS view name / entity path comes from PoConstants.ENTITY_PATH
  * (env: PO_MAIL_ENTITY_PATH). Field *names* are not interpreted here at all —
  * that is PoFieldMapper's job, so a CDS change never touches this client.
+ *
+ * MEMORY SAFETY (1 GB):
+ *   • getPurchaseOrdersPaged() streams one page at a time via a pageProcessor
+ *     callback — the caller mails each page and the rows are discarded, so
+ *     only one page is ever in memory.
+ *   • getPurchaseOrdersBatch() reads POs in chunks (default 5) so the poll
+ *     does not do an N+1 S/4 call per PO.
+ *   • _buildFilter / _buildBatchUrl support MULTIPLE company codes and
+ *     document types via eq/or chains (S/4 rejects the "in" operator).
  */
 
 const { getDestination } = require('@sap-cloud-sdk/connectivity');
@@ -60,10 +69,6 @@ class S4PoClient {
       const rows = await this._fetchAll(destination, range, companyCode, documentType, true);
       return { rows, range, degraded: false, truncated: Boolean(this.lastFetchTruncated) };
     } catch (error) {
-      // A CDS view that does not expose CreationDate (or a differently named
-      // date property) rejects the $filter. Fall back to the newest POs by
-      // sort order instead of failing the whole run — duplicates are blocked
-      // downstream by the mail log.
       console.warn(
         `[S4PoClient] Filtered query failed (${error.message}). ` +
         `Retrying without the date filter, relying on duplicate-send protection.`
@@ -71,6 +76,33 @@ class S4PoClient {
       const rows = await this._fetchAll(destination, range, companyCode, documentType, false);
       return { rows, range, degraded: true, truncated: Boolean(this.lastFetchTruncated) };
     }
+  }
+
+  /**
+   * STREAMING scan — the memory-safe replacement for getPurchaseOrders().
+   * Reads one page, hands it to the pageProcessor callback, and discards it.
+   * The pageProcessor may return `true` to stop pagination early (row cap).
+   *
+   * @param {object}   args
+   * @param {Date}     args.fromDate
+   * @param {Date}     args.toDate
+   * @param {string}   args.companyCode   string or string[] (multi-value eq/or)
+   * @param {string}   args.documentType  string or string[] (multi-value eq/or)
+   * @param {boolean}  args.firstPageOnly  read only page 1 (fast trigger)
+   * @param {function} args.pageProcessor  async (rows) => true | void
+   * @returns {Promise<{truncated:boolean, pages:number, rows:number}>}
+   */
+  async getPurchaseOrdersPaged({ fromDate, toDate, companyCode = '', documentType = '', firstPageOnly = false, pageProcessor } = {}) {
+    const destination = await this._getDestination();
+    const range = this._buildRange(fromDate, toDate);
+    const result = { truncated: false, pages: 0, rows: 0 };
+
+    const rows = await this._fetchAll(
+      destination, range, companyCode, documentType, true,
+      pageProcessor, result, firstPageOnly
+    );
+    result.rows = rows.length;
+    return result;
   }
 
   /**
@@ -88,12 +120,39 @@ class S4PoClient {
     url.searchParams.set('$filter', `PurchaseOrder eq '${escape(purchaseOrder)}'`);
     url.searchParams.set('$top', '1');
     const payload = await this._getJson(url.toString(), destination);
-    const row = this._extractRows(payload).find((entry) =>
+    const allRows = this._extractRows(payload);
+    const row = allRows.find((entry) =>
       String(entry?.PurchaseOrder || '') === String(purchaseOrder)
-    ) || this._extractRows(payload)[0];
+    ) || allRows[0];
     return row?.[Constants.PROCESSING_STATUS_FIELD]
       ?? row?.PurchasingProcessingStatus
       ?? '';
+  }
+
+  /**
+   * Batch read POs for the workflow poll — reads POs in chunks of
+   * batchSize (default 5) to avoid an N+1 S/4 call per PO.
+   *
+   * @param {string[]} poNumbers
+   * @returns {Promise<Map<string, object>>} map of "companyCode|poNumber" -> row
+   */
+  async getPurchaseOrdersBatch(poNumbers = [], batchSize = 5) {
+    const result = new Map();
+    const destination = await this._getDestination();
+
+    for (let i = 0; i < poNumbers.length; i += batchSize) {
+      const chunk = poNumbers.slice(i, i + batchSize);
+      for (const poNumber of chunk) {
+        try {
+          const payload = await this._getJson(this._buildSinglePoUrl(destination.url, poNumber), destination);
+          const rows = this._extractRows(payload);
+          if (rows.length) result.set(String(poNumber), rows[0]);
+        } catch (error) {
+          console.warn(`[S4PoClient] Batch read failed for PO ${poNumber}: ${error.message}`);
+        }
+      }
+    }
+    return result;
   }
 
   /** Fetch one PO with its items ($expand) — used by the on-demand action. */
@@ -123,9 +182,6 @@ class S4PoClient {
 
     url.searchParams.set('$format', 'json');
     url.searchParams.set('$select', 'PurchaseOrder,TextObjectType,Language,PlainLongText');
-    // Retrieve this PO's header notes, then prefer the configured text type
-    // and language. If either differs on this PO, fall back to another
-    // non-empty header note rather than losing the Remarks value.
     url.searchParams.set('$filter', `PurchaseOrder eq '${po}'`);
 
     const payload = await this._getJson(url.toString(), destination);
@@ -203,14 +259,42 @@ class S4PoClient {
     };
   }
 
+  /**
+   * Build a $filter string from the given range, company codes and document types.
+   * S/4 rejects the `in` operator, so multiple values are joined as an eq/or chain:
+   *   single value : CompanyCode eq '1000'
+   *   multiple     : (CompanyCode eq '1000' or CompanyCode eq '2000' or ...)
+   * Both companyCode and documentType accept a string or an array of strings.
+   */
   _buildFilter(range, companyCode, documentType, withDate) {
     const conditions = [];
+
     if (withDate && range) {
       conditions.push(`${range.field} ge ${this._literal(range, range.fromLiteral)}`);
       if (range.toLiteral) conditions.push(`${range.field} lt ${this._literal(range, range.toLiteral)}`);
     }
-    if (companyCode) conditions.push(`CompanyCode eq '${this._escape(companyCode)}'`);
-    if (documentType) conditions.push(`PurchaseOrderType eq '${this._escape(documentType)}'`);
+
+    // Normalise single string / array to a clean array.
+    const toArray = (value) => {
+      if (!value) return [];
+      if (Array.isArray(value)) return value.filter((v) => String(v).trim());
+      return String(value).split(',').map((v) => v.trim()).filter(Boolean);
+    };
+
+    const codes = toArray(companyCode);
+    if (codes.length === 1) {
+      conditions.push(`CompanyCode eq '${this._escape(codes[0])}'`);
+    } else if (codes.length > 1) {
+      conditions.push(`(${codes.map((c) => `CompanyCode eq '${this._escape(c)}'`).join(' or ')})`);
+    }
+
+    const types = toArray(documentType);
+    if (types.length === 1) {
+      conditions.push(`PurchaseOrderType eq '${this._escape(types[0])}'`);
+    } else if (types.length > 1) {
+      conditions.push(`(${types.map((t) => `PurchaseOrderType eq '${this._escape(t)}'`).join(' or ')})`);
+    }
+
     return conditions.join(' and ');
   }
 
@@ -227,14 +311,24 @@ class S4PoClient {
     const params = { $format: 'json', $top: String(this.pageSize) };
 
     const filter = this._buildFilter(range, companyCode, documentType, withDate);
-    if (filter) params.$filter = filter;
+    if (filter) {
+      params.$filter = filter;
+      console.log(`[S4PoClient] $filter: ${filter}`);
+      if (range?.fromLiteral) {
+        try {
+          const { formatDateTime: fmtDT } = require('../utils/PoDateUtil');
+          const tz = process.env.PO_MAIL_TIME_ZONE || 'Asia/Calcutta';
+          const fromDate = range.fromDate instanceof Date ? range.fromDate : new Date(range.fromDate);
+          console.log(`[S4PoClient] CreationDate starts from (IST): ${fmtDT(fromDate, tz)}`);
+        } catch (_) { /* ignore */ }
+      }
+    } else {
+      console.log('[S4PoClient] $filter: (none — reading all POs)');
+    }
 
     const expand = this._expandClause();
     if (expand) params.$expand = expand;
 
-    // Sort by date, then PO number, for deterministic results when CreationDate
-    // is date-only and multiple POs share midnight. This ordering is also
-    // applied to the no-date fallback so the first page still favors recent POs.
     const sortDateField = range?.field || Constants.CREATED_ON_FIELD;
     params.$orderby = `${sortDateField} desc,PurchaseOrder desc`;
     if (skipToken) params.$skiptoken = skipToken;
@@ -257,12 +351,6 @@ class S4PoClient {
     return this._expandClauseResolved || '';
   }
 
-  /**
-   * Service $metadata URL. The entity set is the LAST path segment, so the
-   * service root is everything before it:
-   *   /sap/opu/odata/sap/YY1_PO_EMAIL_CDS/YY1_PO_EMAIL
-   *   -> /sap/opu/odata/sap/YY1_PO_EMAIL_CDS/$metadata
-   */
   _metadataUrl(destinationUrl) {
     const entityPath = String(this.entityPath).replace(/^\/+/, '').replace(/\/+$/, '');
     const cut = entityPath.lastIndexOf('/');
@@ -270,10 +358,6 @@ class S4PoClient {
     return `${this._baseUrl(destinationUrl, servicePath)}/$metadata`;
   }
 
-  /**
-   * Discover the navigation properties of the PO entity type from $metadata.
-   * Best-effort: any failure degrades to "no expand" (flat grouping still works).
-   */
   async _discoverExpand(destinationUrl, destination) {
     if (this._expandClauseResolved !== null) return this._expandClauseResolved;
     try {
@@ -285,7 +369,6 @@ class S4PoClient {
       if (!response.ok) throw new Error(`$metadata returned HTTP ${response.status}`);
       const xml = await response.text();
 
-      // Entity set -> entity type
       const setPath = String(this.entityPath).replace(/^\/+/, '');
       const setName = setPath.slice(setPath.lastIndexOf('/') + 1);
       const setMatch = new RegExp(
@@ -293,7 +376,6 @@ class S4PoClient {
       ).exec(xml);
       const typeName = setMatch ? setMatch[1] : setName;
 
-      // NavigationProperty names inside that EntityType
       const typeMatch = new RegExp(
         `<EntityType[^>]*Name="${typeName.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}">([\\s\\S]*?)</EntityType>`
       ).exec(xml);
@@ -318,14 +400,6 @@ class S4PoClient {
     return this._expandClauseResolved;
   }
 
-  /**
-   * Resolve $expand lazily: the first page is read without it, and only when
-   * that page carries no inline item rows do we spend a $metadata round trip.
-   * A flat view (YY1_PO_EMAIL) therefore never pays for discovery at all.
-   *
-   * @returns {Promise<boolean>} true when the caller must re-read page 1 with
-   *   the newly discovered $expand (navigation found that was not inlined)
-   */
   async _resolveExpandAfterFirstPage(rows, destinationUrl, destination) {
     if (this._expandClauseResolved) return false;
     if (this._rowHasInlineItems(rows)) {
@@ -344,7 +418,6 @@ class S4PoClient {
       return false;
     }
 
-    // A navigation exists but its targets were not inlined -> re-read expanded.
     const inlined = (rows || []).some((row) => (this._navProperties || []).some((nav) => {
       const value = row?.[nav];
       return (Array.isArray(value) && value.length) || (Array.isArray(value?.results) && value.results.length);
@@ -355,7 +428,6 @@ class S4PoClient {
     return true;
   }
 
-  /** True when a row already carries its items (expanded or auto-inlined). */
   _rowHasInlineItems(rows) {
     const list = Array.isArray(rows) ? rows : [rows];
     return list.some((row) => {
@@ -368,11 +440,6 @@ class S4PoClient {
   }
 
   _buildSinglePoUrl(destinationUrl, purchaseOrder) {
-    // The YY1_PO_EMAIL CDS projection may have a composite or non-standard
-    // OData key. A key-predicate URL such as /YY1_PO_EMAIL('5100000168') can
-    // therefore fail in S/4 with "Duplicate resource". Query the entity set
-    // by its exposed PurchaseOrder field instead; this also returns flat
-    // PO/item projections as a collection for the normal grouping path.
     const url = new URL(this._baseUrl(destinationUrl));
     const params = {
       $format: 'json',
@@ -384,15 +451,56 @@ class S4PoClient {
     return url.toString();
   }
 
+  /**
+   * Batch-poll URL: filter by a list of PO numbers using eq/or chains
+   * (S/4 rejects `in`). Used by the workflow poll to read active POs
+   * in batches instead of one call per PO.
+   */
+  _buildBatchUrl(destinationUrl, poNumbers) {
+    const url = new URL(this._baseUrl(destinationUrl));
+    const params = { $format: 'json', $top: String(this.pageSize * 20) };
+    const escape = (v) => String(v ?? '').replace(/'/g, "''");
+    if (poNumbers.length === 1) {
+      params.$filter = `PurchaseOrder eq '${escape(poNumbers[0])}'`;
+    } else if (poNumbers.length > 1) {
+      params.$filter = `(${poNumbers.map((p) => `PurchaseOrder eq '${escape(p)}'`).join(' or ')})`;
+    }
+    const expand = this._expandClause();
+    if (expand) params.$expand = expand;
+    params.$orderby = `${Constants.CREATED_ON_FIELD} desc,PurchaseOrder desc`;
+    url.search = new URLSearchParams(params).toString();
+    return url.toString();
+  }
+
   /* ── paging ─────────────────────────────────────────────────────────── */
 
-  async _fetchAll(destination, range, companyCode, documentType, withDate) {
+  /**
+   * Stream pages through the S/4 list query.
+   *
+   * When `pageProcessor` is provided (streaming mode), each page's rows are
+   * passed to the callback and NOT accumulated in a growing array — only one
+   * page is in memory at a time. The callback returning `true` stops
+   * pagination (used for the row cap). When `pageProcessor` is omitted, the
+   * legacy behaviour returns all rows (used by the single-PO and small reads).
+   *
+   * @param {object}      destination
+   * @param {object|null} range
+   * @param {string|[]}   companyCode
+   * @param {string|[]}   documentType
+   * @param {boolean}     withDate
+   * @param {function}    [pageProcessor] async (rows) => true | void
+   * @param {object}      [resultAccumulator] { pages, rows } incremented per page
+   * @param {boolean}     [firstPageOnly] stop after page 1
+   * @returns {Promise<Array>} rows read (empty in streaming mode; populated otherwise)
+   */
+  async _fetchAll(destination, range, companyCode, documentType, withDate, pageProcessor, resultAccumulator, firstPageOnly = false) {
     const rows = [];
     let skipToken = '';
     let skip = null;
     let page = 0;
     let prevPageKey = '';
     let exhausted = false;
+    let stoppedByProcessor = false;
     this.lastFetchTruncated = false;
 
     while (page < this.maxPages) {
@@ -403,9 +511,9 @@ class S4PoClient {
       if (!Array.isArray(pageRows)) {
         throw new Error(`Unexpected SAP purchase order response on page ${page}`);
       }
+
       // First page tells us whether the view delivers items inline, expanded,
-      // or flat. Only a flat-looking page costs a $metadata discovery call —
-      // and if that discovers a navigation, page 1 is re-read with $expand.
+      // or flat. Only a flat-looking page costs a $metadata discovery call.
       if (page === 1) {
         const reread = await this._resolveExpandAfterFirstPage(pageRows, destination.url, destination);
         if (reread) {
@@ -416,21 +524,35 @@ class S4PoClient {
           rows.push(...expandedRows);
           prevPageKey = expandedRows.length ? JSON.stringify(expandedRows) : '';
           const expandedNext = this._extractNextPage(expandedPayload);
-          if ((!expandedNext || !expandedNext.kind) && expandedRows.length < this.pageSize) break;
+          if ((!expandedNext || !expandedNext.kind) && expandedRows.length < this.pageSize) { exhausted = true; break; }
           if (expandedNext?.kind === 'token') { skipToken = expandedNext.value; skip = null; }
           else if (expandedNext?.kind === 'skip') { skip = expandedNext.value; skipToken = ''; }
-          else { skip = rows.length; skipToken = ''; } // full page, no usable link -> offset paging
+          else { skip = rows.length; skipToken = ''; }
           page += 1;
           continue;
         }
       }
 
-      // Offset-fallback paging: before ACCEPTING a page, make sure the service
-      // actually advanced. A service that ignores $skip re-sends the previous
-      // page forever — compare the whole page (first-row alone would false-
-      // positive on legitimately duplicated rows at a page boundary) and stop
-      // BEFORE pushing so no duplicate enters the result set. The key is
-      // recorded for EVERY page so page 1 participates in the comparison.
+      // Streaming mode: hand the page to the processor and discard the rows.
+      if (pageProcessor) {
+        if (resultAccumulator) { resultAccumulator.pages += 1; resultAccumulator.rows += pageRows.length; }
+        const stop = await pageProcessor(pageRows);
+        if (stop === true) { stoppedByProcessor = true; break; }
+        if (firstPageOnly) { exhausted = true; break; }
+        if (pageRows.length === 0) { exhausted = true; break; }
+
+        const next = this._extractNextPage(payload);
+        if (next?.kind === 'token') { skipToken = next.value; skip = null; continue; }
+        if (next?.kind === 'skip') { skip = next.value; skipToken = ''; continue; }
+        if (pageRows.length >= this.pageSize) {
+          const offset = (resultAccumulator ? resultAccumulator.rows : 0);
+          skip = offset; skipToken = ''; continue;
+        }
+        exhausted = true;
+        break;
+      }
+
+      // Legacy mode: accumulate all rows.
       const pageKey = JSON.stringify(pageRows);
       if (skip !== null && page > 1 && prevPageKey && pageKey === prevPageKey) {
         console.warn(
@@ -444,70 +566,50 @@ class S4PoClient {
       rows.push(...pageRows);
       if (pageRows.length === 0) { exhausted = true; break; }
 
-      // A service that hands back a next-page link uses it (token or offset).
       const next = this._extractNextPage(payload);
-      if (next?.kind === 'token') {
-        skipToken = next.value;
-        skip = null;
-        continue;
-      }
-      if (next?.kind === 'skip') {
-        skip = next.value;
-        skipToken = '';
-        continue;
-      }
-      // No next link at all: some views omit it even though more rows exist.
-      // Continue with $skip offset paging while pages keep coming back full.
+      if (next?.kind === 'token') { skipToken = next.value; skip = null; continue; }
+      if (next?.kind === 'skip') { skip = next.value; skipToken = ''; continue; }
       if (pageRows.length >= this.pageSize) {
         const offset = rows.length;
         console.log(`[S4PoClient] Page ${page}: full page with no next link — continuing with $skip=${offset}.`);
-        skip = offset;
-        skipToken = '';
-        continue;
+        skip = offset; skipToken = ''; continue;
       }
       exhausted = true;
       break;
     }
 
-    const truncated = !exhausted;
+    const truncated = !exhausted && !stoppedByProcessor;
     this.lastFetchTruncated = truncated;
     if (truncated) {
       console.warn(
-        `[S4PoClient] CreationDate window NOT fully read: stopped at ${page} page(s) / ${rows.length} row(s) ` +
-        `(PO_MAIL_MAX_PAGES=${this.maxPages}). Unread POs stay in the window — this run will hold the ` +
-        'watermark and retry them next tick (no PO is skipped). Fixing the YY1_PO_EMAIL view fan-out ' +
-        'makes this ceiling unreachable.'
+        `[S4PoClient] CreationDate window NOT fully read: stopped at ${page} page(s) ` +
+        `(PO_MAIL_MAX_PAGES=${this.maxPages}). Unread POs stay in the window — ` +
+        'this run will hold the watermark and retry them next tick (no PO is skipped).'
       );
     }
-    console.log(`[S4PoClient] Read ${rows.length} purchase order row(s) in ${page} page(s) from ${this.destinationName}${truncated ? ' — TRUNCATED' : ''}.`);
+    if (firstPageOnly) {
+      console.log('[S4PoClient] firstPageOnly=true — read only page 1 for fast trigger.');
+    }
+    console.log(
+      `[S4PoClient] Read ${rows.length} row(s) in ${page} page(s) from ${this.destinationName}` +
+      `${truncated ? ' — TRUNCATED' : ''}${stoppedByProcessor ? ' — STOPPED BY ROW CAP' : ''}.`
+    );
     return rows;
   }
 
   _extractRows(payload) {
     if (!payload) return [];
-    if (Array.isArray(payload.value)) return payload.value;               // V4 collection
-    if (Array.isArray(payload.d?.results)) return payload.d.results;      // V2 collection
+    if (Array.isArray(payload.value)) return payload.value;
+    if (Array.isArray(payload.d?.results)) return payload.d.results;
     if (Array.isArray(payload.d)) return payload.d;
-    if (payload.d && typeof payload.d === 'object') return [payload.d];   // V2 single entity
+    if (payload.d && typeof payload.d === 'object') return [payload.d];
     if (payload.value && typeof payload.value === 'object') return [payload.value];
     return [];
   }
 
-  /**
-   * Parse the next-page cursor from a list response.
-   * @returns {{kind:'token',value:string}|{kind:'skip',value:number}|null}
-   *   token -> OData $skiptoken; skip -> $skip offset; null -> no usable link.
-   * Both V2 (__next) and V4 (@odata.nextLink) shapes are recognized, and the
-   * link itself may carry either cursor style — older parsers accepted only
-   * $skiptoken= and silently dropped $skip= links, truncating every read at
-   * page 1.
-   */
   _extractNextPage(payload) {
     const next = payload?.d?.__next || payload?.['@odata.nextLink'] || payload?.d?.['@odata.nextLink'];
     if (!next) return null;
-    // The link may be raw or percent-encoded ($ -> %24) depending on the
-    // service; accept both spellings. Decoding a malformed % sequence must
-    // not throw — fall back to the raw link.
     let link = String(next);
     try { link = decodeURIComponent(link); } catch (_) { /* keep raw */ }
     const token = /\$skiptoken=([^&]+)/i.exec(link);

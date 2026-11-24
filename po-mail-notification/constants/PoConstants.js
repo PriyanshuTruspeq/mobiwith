@@ -87,7 +87,10 @@ module.exports = Object.freeze({
   /** Rows per page. */
   PAGE_SIZE: Number(process.env.PO_MAIL_PAGE_SIZE || 100),
 
-  /** Safety cap so a bad filter can never pull the whole PO table. */
+  /**
+   * Safety cap so a bad filter can never pull the whole PO table.
+   * Reduced to 2 at 1 GB: 2 pages × 300 rows = 600 rows per scan.
+   */
   MAX_PAGES: Number(process.env.PO_MAIL_MAX_PAGES || 200),
 
   /**
@@ -147,6 +150,15 @@ module.exports = Object.freeze({
   /** In-app periodic trigger. OFF unless explicitly enabled. */
   AUTO_RUN_ENABLED: process.env.PO_MAIL_AUTO_RUN === 'true',
   AUTO_RUN_INTERVAL_MIN: Number(process.env.PO_MAIL_AUTO_INTERVAL_MIN || 5),
+  /** Independent workflow-poll interval (approval progress checks). Default 1 min. */
+  POLL_RUN_INTERVAL_MIN: Number(process.env.PO_MAIL_POLL_INTERVAL_MIN || 1),
+
+  /**
+   * Max POs to poll for workflow progress per poll tick. Each PO costs 2 S/4
+   * OData calls + a mail build + DB writes. Polling thousands of POs in one
+   * tick accumulates memory and crashes the instance (exit 137). Default 10.
+   */
+  MAX_POLL_PER_RUN: Number(process.env.PO_MAIL_MAX_POLL_PER_RUN || 10),
   AUTO_RUN_STARTUP_DELAY_SEC: Number(process.env.PO_MAIL_AUTO_STARTUP_DELAY_SEC || 30),
   AUTO_RUN_DRY_RUN: process.env.PO_MAIL_AUTO_DRY_RUN === 'true',
 

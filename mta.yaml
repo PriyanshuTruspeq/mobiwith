@@ -28,9 +28,10 @@ modules:
     parameters:
       buildpack: nodejs_buildpack
       instances: 1
-      memory: 1024M
-      disk-quota: 1024M
+      memory: 1536M
+      disk-quota: 1536M
       app-name: mobi-cap-srv-${space}
+      
 
     build-parameters:
       builder: npm-ci
@@ -63,8 +64,8 @@ modules:
           forwardAuthToken: false
 
     parameters:
-      disk-quota: 1024M
-      memory: 1024M
+      disk-quota: 512M
+      memory: 512M
       app-name: mobi-cap-approuter-${space}
 
 
