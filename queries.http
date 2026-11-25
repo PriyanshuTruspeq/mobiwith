@@ -14,11 +14,9 @@ POST https://mobiversa-private-limited-mobi-dev-space-mobi-dev-cap-srv.cfapps.us
 POST http://localhost:4004/odata/v4/po-mail-notification/triggerPoMailNotification
 Content-Type: application/json
 
-{
-  "purchaseOrder": "5300000046",
-  "force": true,
-  "dryRun": false
-}
+
+  {  "purchaseOrder": "4500000157", "force": true  }
+
 #########
 ### Send PO 5100000168 email
 POST http://localhost:4004/odata/v4/po-mail-notification/triggerPoMailNotification

@@ -2,9 +2,8 @@
  REQUIRED FOR S/4 WORKFLOW-PROGRESS NOTIFICATIONS
 ════════════════════════════════════════════════════════════════════════════
 
-Append this entity to the application's db/schema.cds. The feature does not
-modify db/schema.cds directly. The namespace mobi.db is already declared in
-that file; do not repeat it here.
+Append this entity to the application's db/schema.cds. The namespace mobi.db is
+already declared in that file; do not repeat it here.
 
 entity MOBI_DB_PO_S4_WORKFLOW {
   key PO_NUMBER             : String(20);
@@ -13,7 +12,8 @@ entity MOBI_DB_PO_S4_WORKFLOW {
       RULE_ID               : String(20);
       LAST_COMPLETED_TASKS  : Integer;
       MAX_LEVEL             : Integer;
-      TRACKING_STATUS       : String(16);  // ACTIVE | COMPLETE
+      TRACKING_STATUS       : String(16);  // ACTIVE | SENDING | COMPLETE | REJECTED
+      LAST_POLLED_AT        : Timestamp;
       UPDATED_AT            : Timestamp;
 }
 

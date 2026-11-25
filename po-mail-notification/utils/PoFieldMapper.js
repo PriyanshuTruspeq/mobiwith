@@ -238,10 +238,16 @@ const H = Object.freeze({
 });
 
 /** ── item mappers ──────────────────────────────────────────────────────── */
+// Item-number property candidates. The configured PO_MAIL_ITEM_NUMBER_FIELD (if set)
+// is tried FIRST, then the standard S/4 names — nothing is hardcoded.
+const ITEM_NUMBER_FIELDS = Constants.ITEM_NUMBER_FIELD
+  ? [Constants.ITEM_NUMBER_FIELD, 'ItemNumber', 'PurchaseOrderItem', 'Item', 'PO_ITEM', 'EBELP', 'LineItem', 'ItemNo']
+  : ['ItemNumber', 'PurchaseOrderItem', 'Item', 'PO_ITEM', 'EBELP', 'LineItem', 'ItemNo'];
 
 const I = Object.freeze({
+  itemNumber: (i) => firstPresent(i, ITEM_NUMBER_FIELDS),
   slNo: (i, index) => {
-    const value = firstPresent(i, ['ItemNumber', 'PurchaseOrderItem', 'Item', 'PO_ITEM', 'EBELP', 'LineItem', 'ItemNo']);
+    const value = firstPresent(i, ITEM_NUMBER_FIELDS);
     if (!value) return String(index + 1);
     // SAP item numbers are 00010, 00020 -> show 1, 2, 3 as Sl. No.
     const numeric = Number(value);

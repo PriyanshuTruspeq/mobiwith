@@ -346,6 +346,32 @@ entity MOBI_DB_PO_S4_WORKFLOW {
       RULE_ID               : String(20);
       LAST_COMPLETED_TASKS  : Integer;
       MAX_LEVEL             : Integer;
-      TRACKING_STATUS       : String(16);  // ACTIVE | COMPLETE
+      TRACKING_STATUS       : String(16);  // ACTIVE | SENDING | COMPLETE | REJECTED
+      LAST_POLLED_AT        : Timestamp;
       UPDATED_AT            : Timestamp;
+}
+
+entity MOBI_DB_PO_MAIL_LOG {
+  key PO_NUMBER         : String(20);
+  key COMPANY_CODE      : String(4);
+      DOCUMENT_TYPE     : String(10);
+      MAIL_STATUS       : String(20);  // PENDING | SENDING | SENT | AUTO_APPROVED | NO_APPROVER | NO_RULE | FAILED
+      RECIPIENTS        : String(1000);
+      RULE_ID           : String(20);
+      APPROVAL_LEVEL    : Integer;
+      MESSAGE_ID        : String(200);
+      ERROR_MESSAGE     : String(500);
+      RETRY_COUNT       : Integer default 0;
+      NEXT_RETRY_AT     : Timestamp;
+      RUN_ID            : String(36);
+      CREATED_BY        : String(100);
+      CREATED_TIMESTAMP : Timestamp;
+      UPDATED_TIMESTAMP : Timestamp;
+}
+
+entity MOBI_DB_PO_SYNC_STATE {
+  key STATE_KEY          : String(50);
+      LAST_CURSOR_TS     : Timestamp;
+      LAST_RUN_ID        : String(36);
+      UPDATED_TIMESTAMP  : Timestamp;
 }

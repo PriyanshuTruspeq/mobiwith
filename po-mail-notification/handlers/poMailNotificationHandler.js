@@ -21,20 +21,20 @@ function parseMaybeJson(value, fallback) {
 
 function toActionResult(result) {
   return {
-    runId: result.runId,
-    read: result.read,
-    new: result.new,
-    mailed: result.mailed,
-    dryRunPrepared: result.dryRunPrepared || 0,
-    skippedAlreadySent: result.skippedAlreadySent,
-    skippedNoApprover: result.skippedNoApprover,
-    skippedAutoApprove: result.skippedAutoApprove,
-    failed: result.failed,
+    runId: result.runId || '',
+    read: Number(result.read || 0),
+    new: Number(result.new || 0),
+    mailed: Number(result.mailed || 0),
+    dryRunPrepared: Number(result.dryRunPrepared || 0),
+    skippedAlreadySent: Number(result.skippedAlreadySent || 0),
+    skippedNoApprover: Number(result.skippedNoApprover || 0),
+    skippedAutoApprove: Number(result.skippedAutoApprove || 0),
+    failed: Number(result.failed || 0),
     dryRun: Boolean(result.dryRun),
     degraded: Boolean(result.degraded),
     rangeFrom: result.range?.from || result.range?.purchaseOrder || '',
     rangeTo: result.range?.to || '',
-    routingRules: result.routing?.rules || 0,
+    routingRules: Number(result.routing?.rules || 0),
     purchaseOrders: (result.purchaseOrders || []).map((entry) => ({
       poNumber: entry.poNumber || '',
       companyCode: entry.companyCode || '',
@@ -80,6 +80,16 @@ module.exports = async function poMailNotificationHandler() {
       return toActionResult(result);
     } catch (error) {
       console.error(`[PoMailNotificationService] trigger failed: ${error.message}`);
+      return req.error(500, error.message);
+    }
+  });
+
+  this.on('pollS4WorkflowProgress', async (req) => {
+    try {
+      const result = await service.pollS4WorkflowProgress();
+      return toActionResult(result);
+    } catch (error) {
+      console.error(`[PoMailNotificationService] pollS4WorkflowProgress failed: ${error.message}`);
       return req.error(500, error.message);
     }
   });

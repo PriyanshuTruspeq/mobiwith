@@ -1,4 +1,5 @@
 'use strict';
+
 const fs = require('fs');
 const path = require('path');
 const nodemailer = require('nodemailer');
@@ -23,7 +24,7 @@ class PoMailSender {
   /**
    * @param {object} [options]
    * @param {string} [options.destinationName] override SMTP_MOBI_PO_DEV
-   * @param {object} [options.config]          pre-resolved destination config (saves a lookup)
+   * @param {object} [options.config]          pre-resolved destination config
    */
   constructor({ destinationName = Constants.SMTP_DESTINATION, config = null } = {}) {
     this.destinationName = destinationName;
@@ -37,6 +38,11 @@ class PoMailSender {
     return this._config;
   }
 
+  /**
+   * Pooled, rate-limited Nodemailer transport tuned for Office 365 SMTP
+   * (max 1 connection, max 24 messages/min — safely below Microsoft's 30/min
+   * tenant throttle so DMC bursts never cause socket buildup or 421 drops).
+   */
   async transporter() {
     if (this._transporter) return this._transporter;
     const config = await this.config();
@@ -45,9 +51,25 @@ class PoMailSender {
       port: config.port,
       secure: config.secure,
       requireTLS: config.requireTLS,
+      pool: true,
+      maxConnections: Constants.SMTP_MAX_CONNECTIONS,
+      maxMessages: 50,
+      rateDelta: 60000,
+      rateLimit: Constants.SMTP_RATE_LIMIT,
+      connectionTimeout: 20000,
+      greetingTimeout: 20000,
+      socketTimeout: 30000,
       auth: { user: config.user, pass: config.password }
     });
     return this._transporter;
+  }
+
+  /** Close and reset the pooled transport (used after connection drops or shutdown). */
+  resetTransporter() {
+    if (this._transporter) {
+      try { this._transporter.close(); } catch (_) { /* ignore */ }
+      this._transporter = null;
+    }
   }
 
   async logoAttachment() {
@@ -83,22 +105,11 @@ class PoMailSender {
     this._logoCache = { available: false, attachment: null };
     console.warn(
       `[PoMailSender] No logo found at ${dir}/${Constants.LOGO_FILE_BASENAME}.` +
-      `{png,jpg,jpeg} — using the text banner instead.`
+      '{png,jpg,jpeg} — using the text banner instead.'
     );
     return this._logoCache;
   }
 
-  /**
-   * @param {object} args
-   * @param {string|Array<string>} args.to  required — comma-separated string or array
-   * @param {string} args.subject
-   * @param {string} args.html
-   * @param {string|Array<string>} [args.cc]
-   * @param {string|Array<string>} [args.bcc]
-   * @param {Array} [args.attachments]    extra attachments (logo is added automatically)
-   * @param {boolean} [args.embedLogo]    default true
-   * @param {boolean} [args.dryRun]       build + validate but do not send
-   */
   async send({ to = [], cc = [], bcc = [], subject, html, attachments = [], embedLogo = true, dryRun = false } = {}) {
     try {
       const config = await this.config();
@@ -151,6 +162,11 @@ class PoMailSender {
         logoAvailable
       };
     } catch (error) {
+      // Drop broken pooled sockets so the next attempt reconnects cleanly.
+      const code = String(error?.code || '').toUpperCase();
+      if (['ETIMEDOUT', 'ECONNECTION', 'ECONNRESET', 'ESOCKET', 'EPIPE'].includes(code) || error?.responseCode >= 400) {
+        this.resetTransporter();
+      }
       console.error(`[PoMailSender] Failed to send mail "${subject}": ${error.message}`);
       return { sent: false, error: error.message };
     }

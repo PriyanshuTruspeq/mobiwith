@@ -31,7 +31,16 @@ modules:
       memory: 1536M
       disk-quota: 1536M
       app-name: mobi-cap-srv-${space}
-      
+
+    properties:
+      NODE_OPTIONS: "--max-old-space-size=1024"
+      PO_MAIL_AUTO_RUN: "true"
+      PO_MAIL_AUTO_INTERVAL_MIN: "1"
+      PO_MAIL_POLL_INTERVAL_MIN: "1"
+      PO_MAIL_MAX_PO_PER_RUN: "20"
+      PO_MAIL_MAX_POLL_PER_RUN: "15"
+      PO_MAIL_SMTP_RATE_LIMIT: "24"
+      PO_MAIL_HEAP_GUARD_MB: "750"
 
     build-parameters:
       builder: npm-ci
