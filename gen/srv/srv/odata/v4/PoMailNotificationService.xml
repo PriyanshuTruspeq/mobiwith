@@ -1,0 +1,165 @@
+<?xml version="1.0" encoding="utf-8"?>
+<edmx:Edmx Version="4.0" xmlns:edmx="http://docs.oasis-open.org/odata/ns/edmx">
+  <edmx:Reference Uri="https://oasis-tcs.github.io/odata-vocabularies/vocabularies/Org.OData.Capabilities.V1.xml">
+    <edmx:Include Alias="Capabilities" Namespace="Org.OData.Capabilities.V1"/>
+  </edmx:Reference>
+  <edmx:Reference Uri="https://sap.github.io/odata-vocabularies/vocabularies/Common.xml">
+    <edmx:Include Alias="Common" Namespace="com.sap.vocabularies.Common.v1"/>
+  </edmx:Reference>
+  <edmx:Reference Uri="https://oasis-tcs.github.io/odata-vocabularies/vocabularies/Org.OData.Core.V1.xml">
+    <edmx:Include Alias="Core" Namespace="Org.OData.Core.V1"/>
+  </edmx:Reference>
+  <edmx:DataServices>
+    <Schema Namespace="PoMailNotificationService" xmlns="http://docs.oasis-open.org/odata/ns/edm">
+      <Annotation Term="Core.Links">
+        <Collection>
+          <Record>
+            <PropertyValue Property="rel" String="author"/>
+            <PropertyValue Property="href" String="https://cap.cloud.sap"/>
+          </Record>
+        </Collection>
+      </Annotation>
+      <EntityContainer Name="EntityContainer">
+        <EntitySet Name="PoMailAudit" EntityType="PoMailNotificationService.PoMailAudit"/>
+        <ActionImport Name="triggerPoMailNotification" Action="PoMailNotificationService.triggerPoMailNotification"/>
+        <ActionImport Name="pollS4WorkflowProgress" Action="PoMailNotificationService.pollS4WorkflowProgress"/>
+        <ActionImport Name="sendPoCreationMail" Action="PoMailNotificationService.sendPoCreationMail"/>
+        <ActionImport Name="confirmPoApprovalDecision" Action="PoMailNotificationService.confirmPoApprovalDecision"/>
+        <ActionImport Name="getPoApprovalRouting" Action="PoMailNotificationService.getPoApprovalRouting"/>
+      </EntityContainer>
+      <EntityType Name="PoMailAudit">
+        <Key>
+          <PropertyRef Name="AUDIT_ID"/>
+          <PropertyRef Name="AUDIT_LINE_ITEM"/>
+        </Key>
+        <Property Name="AUDIT_ID" Type="Edm.Guid" Nullable="false"/>
+        <Property Name="AUDIT_LINE_ITEM" Type="Edm.Int32" Nullable="false"/>
+        <Property Name="PROCESS_NAME" Type="Edm.String" MaxLength="50"/>
+        <Property Name="PROCESS_TYPE" Type="Edm.String" MaxLength="20"/>
+        <Property Name="MESSAGE_TYPE" Type="Edm.String" MaxLength="1"/>
+        <Property Name="STATUS_MESSAGE" Type="Edm.String" MaxLength="500"/>
+        <Property Name="CREATED_BY" Type="Edm.String" MaxLength="100"/>
+        <Property Name="CREATED_TIMESTAMP" Type="Edm.DateTimeOffset" Precision="7"/>
+      </EntityType>
+      <ComplexType Name="PoMailEntry">
+        <Property Name="poNumber" Type="Edm.String" MaxLength="20"/>
+        <Property Name="companyCode" Type="Edm.String" MaxLength="4"/>
+        <Property Name="documentType" Type="Edm.String" MaxLength="10"/>
+        <Property Name="supplierName" Type="Edm.String" MaxLength="200"/>
+        <Property Name="currency" Type="Edm.String" MaxLength="5"/>
+        <Property Name="netPoValue" Type="Edm.String" MaxLength="40"/>
+        <Property Name="ruleId" Type="Edm.String" MaxLength="20"/>
+        <Property Name="approvalLevel" Type="Edm.Int32"/>
+        <Property Name="recipients" Type="Edm.String" MaxLength="1000"/>
+        <Property Name="status" Type="Edm.String" MaxLength="20"/>
+        <Property Name="messageId" Type="Edm.String" MaxLength="200"/>
+        <Property Name="error" Type="Edm.String" MaxLength="500"/>
+      </ComplexType>
+      <ComplexType Name="PoMailRunResult">
+        <Property Name="runId" Type="Edm.String" MaxLength="36"/>
+        <Property Name="read" Type="Edm.Int32"/>
+        <Property Name="new" Type="Edm.Int32"/>
+        <Property Name="mailed" Type="Edm.Int32"/>
+        <Property Name="dryRunPrepared" Type="Edm.Int32"/>
+        <Property Name="skippedAlreadySent" Type="Edm.Int32"/>
+        <Property Name="skippedNoApprover" Type="Edm.Int32"/>
+        <Property Name="skippedAutoApprove" Type="Edm.Int32"/>
+        <Property Name="failed" Type="Edm.Int32"/>
+        <Property Name="dryRun" Type="Edm.Boolean"/>
+        <Property Name="degraded" Type="Edm.Boolean"/>
+        <Property Name="rangeFrom" Type="Edm.String" MaxLength="40"/>
+        <Property Name="rangeTo" Type="Edm.String" MaxLength="40"/>
+        <Property Name="routingRules" Type="Edm.Int32"/>
+        <Property Name="purchaseOrders" Type="Collection(PoMailNotificationService.PoMailEntry)" Nullable="true"/>
+        <Property Name="message" Type="Edm.String" MaxLength="500"/>
+      </ComplexType>
+      <ComplexType Name="PoRoutingRule">
+        <Property Name="ruleId" Type="Edm.String" MaxLength="20"/>
+        <Property Name="ruleKey" Type="Edm.String" MaxLength="60"/>
+        <Property Name="companyCodes" Type="Edm.String" MaxLength="200"/>
+        <Property Name="documentTypes" Type="Edm.String" MaxLength="200"/>
+        <Property Name="action" Type="Edm.String" MaxLength="30"/>
+        <Property Name="levels" Type="Edm.String" MaxLength="40"/>
+      </ComplexType>
+      <ComplexType Name="PoRoutingInfo">
+        <Property Name="mailDestination" Type="Edm.String" MaxLength="200"/>
+        <Property Name="smtpHost" Type="Edm.String" MaxLength="200"/>
+        <Property Name="smtpPort" Type="Edm.Int32"/>
+        <Property Name="smtpUser" Type="Edm.String" MaxLength="200"/>
+        <Property Name="mailFrom" Type="Edm.String" MaxLength="200"/>
+        <Property Name="schemaVersion" Type="Edm.String" MaxLength="10"/>
+        <Property Name="onAmbiguousMatch" Type="Edm.String" MaxLength="20"/>
+        <Property Name="rules" Type="Collection(PoMailNotificationService.PoRoutingRule)" Nullable="true"/>
+        <Property Name="parseErrors" Type="Edm.String" MaxLength="1000"/>
+        <Property Name="logMode" Type="Edm.String" MaxLength="20"/>
+        <Property Name="logEntity" Type="Edm.String" MaxLength="100"/>
+        <Property Name="lastRunWatermark" Type="Edm.String" MaxLength="40"/>
+        <Property Name="generatedOn" Type="Edm.String" MaxLength="60"/>
+        <Property Name="defaultLookbackFrom" Type="Edm.String" MaxLength="40"/>
+        <Property Name="autoRun" Type="Edm.String" MaxLength="300"/>
+      </ComplexType>
+      <ComplexType Name="PoDecisionResult">
+        <Property Name="status" Type="Edm.String" MaxLength="30"/>
+        <Property Name="poNumber" Type="Edm.String" MaxLength="20"/>
+        <Property Name="companyCode" Type="Edm.String" MaxLength="4"/>
+        <Property Name="level" Type="Edm.Int32"/>
+        <Property Name="action" Type="Edm.String" MaxLength="10"/>
+        <Property Name="nextLevel" Type="Edm.Int32"/>
+        <Property Name="mailedTo" Type="Edm.String" MaxLength="1000"/>
+        <Property Name="decidedBy" Type="Edm.String" MaxLength="200"/>
+        <Property Name="remarks" Type="Edm.String" MaxLength="1000"/>
+        <Property Name="message" Type="Edm.String" MaxLength="500"/>
+      </ComplexType>
+      <Action Name="triggerPoMailNotification" IsBound="false">
+        <Parameter Name="purchaseOrder" Type="Edm.String" MaxLength="20"/>
+        <Parameter Name="companyCode" Type="Edm.String" MaxLength="4"/>
+        <Parameter Name="documentType" Type="Edm.String" MaxLength="10"/>
+        <Parameter Name="lookbackDays" Type="Edm.Int32"/>
+        <Parameter Name="fromDate" Type="Edm.DateTimeOffset" Precision="7"/>
+        <Parameter Name="toDate" Type="Edm.DateTimeOffset" Precision="7"/>
+        <Parameter Name="dryRun" Type="Edm.Boolean"/>
+        <Parameter Name="force" Type="Edm.Boolean"/>
+        <ReturnType Type="PoMailNotificationService.PoMailRunResult"/>
+      </Action>
+      <Action Name="pollS4WorkflowProgress" IsBound="false">
+        <ReturnType Type="PoMailNotificationService.PoMailRunResult"/>
+      </Action>
+      <Action Name="sendPoCreationMail" IsBound="false">
+        <Parameter Name="purchaseOrder" Type="Edm.String"/>
+        <Parameter Name="items" Type="Edm.String"/>
+        <Parameter Name="companyCode" Type="Edm.String" MaxLength="4"/>
+        <Parameter Name="documentType" Type="Edm.String" MaxLength="10"/>
+        <Parameter Name="dryRun" Type="Edm.Boolean"/>
+        <ReturnType Type="PoMailNotificationService.PoMailRunResult"/>
+      </Action>
+      <Action Name="confirmPoApprovalDecision" IsBound="false">
+        <Parameter Name="token" Type="Edm.String"/>
+        <Parameter Name="remarks" Type="Edm.String" MaxLength="1000"/>
+        <ReturnType Type="PoMailNotificationService.PoDecisionResult"/>
+      </Action>
+      <Action Name="getPoApprovalRouting" IsBound="false">
+        <ReturnType Type="PoMailNotificationService.PoRoutingInfo"/>
+      </Action>
+      <Annotations Target="PoMailNotificationService.EntityContainer/PoMailAudit">
+        <Annotation Term="Capabilities.DeleteRestrictions">
+          <Record Type="Capabilities.DeleteRestrictionsType">
+            <PropertyValue Property="Deletable" Bool="false"/>
+          </Record>
+        </Annotation>
+        <Annotation Term="Capabilities.InsertRestrictions">
+          <Record Type="Capabilities.InsertRestrictionsType">
+            <PropertyValue Property="Insertable" Bool="false"/>
+          </Record>
+        </Annotation>
+        <Annotation Term="Capabilities.UpdateRestrictions">
+          <Record Type="Capabilities.UpdateRestrictionsType">
+            <PropertyValue Property="Updatable" Bool="false"/>
+          </Record>
+        </Annotation>
+      </Annotations>
+      <Annotations Target="PoMailNotificationService.PoMailAudit/AUDIT_ID">
+        <Annotation Term="Core.ComputedDefaultValue" Bool="true"/>
+      </Annotations>
+    </Schema>
+  </edmx:DataServices>
+</edmx:Edmx>

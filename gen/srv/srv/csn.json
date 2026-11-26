@@ -1,0 +1,4893 @@
+{
+  "definitions": {
+    "mobi.db.MOBI_DB_STATUS": {
+      "kind": "entity",
+      "elements": {
+        "STATUS_CODE": {
+          "key": true,
+          "type": "cds.String",
+          "length": 3
+        },
+        "DESCRIPTION": {
+          "type": "cds.String",
+          "length": 100
+        }
+      }
+    },
+    "mobi.db.MOBI_DB_MASTER": {
+      "kind": "entity",
+      "elements": {
+        "ID": {
+          "key": true,
+          "type": "cds.String",
+          "length": 20
+        },
+        "AUDIT_ID": {
+          "type": "cds.String",
+          "length": 36
+        },
+        "MOBI_PORTAL_CODE": {
+          "type": "cds.String",
+          "length": 2
+        },
+        "SAP_COMPANY_CODE": {
+          "type": "cds.String",
+          "length": 4
+        },
+        "TYPE": {
+          "type": "cds.String",
+          "length": 20
+        },
+        "ADDRESS1": {
+          "type": "cds.String",
+          "length": 255
+        },
+        "POSTAL_CODE": {
+          "type": "cds.String",
+          "length": 10
+        },
+        "COUNTRY": {
+          "type": "cds.String",
+          "length": 80
+        },
+        "COUNTRY_CODE": {
+          "type": "cds.String",
+          "length": 2
+        },
+        "BUSINESS_REG_NO_TIN": {
+          "type": "cds.String",
+          "length": 50
+        },
+        "MASTER_NAME": {
+          "type": "cds.String",
+          "length": 40
+        },
+        "EXTERNAL_BP_NUMBER": {
+          "type": "cds.String",
+          "length": 20
+        },
+        "BP_NUMBER": {
+          "type": "cds.String",
+          "length": 10
+        },
+        "GROUPING": {
+          "type": "cds.String",
+          "length": 4
+        },
+        "NAME": {
+          "type": "cds.String",
+          "length": 40
+        },
+        "STREET": {
+          "type": "cds.String",
+          "length": 60
+        },
+        "COUNTRY_REGION": {
+          "type": "cds.String",
+          "length": 10
+        },
+        "BP_TAX_LONG_NUMBER": {
+          "type": "cds.String",
+          "length": 50
+        },
+        "LANGUAGE": {
+          "type": "cds.String",
+          "length": 2
+        },
+        "RECONCILIATION_ACCOUNT": {
+          "type": "cds.String",
+          "length": 10
+        },
+        "CHECK_DUPLICATE_INVOICE_IND": {
+          "type": "cds.String",
+          "length": 1
+        },
+        "PURCHASING_ORGANIZATION": {
+          "type": "cds.String",
+          "length": 4
+        },
+        "GR_BASED_INVOICE_IND": {
+          "type": "cds.String",
+          "length": 1
+        },
+        "BUSINESS_PARTNER_CATEGORY": {
+          "type": "cds.String",
+          "length": 1
+        },
+        "BUSINESS_PARTNER_ROLE": {
+          "type": "cds.String",
+          "length": 20
+        },
+        "SALES_ORGANIZATION": {
+          "type": "cds.String",
+          "length": 4
+        },
+        "ACTIVE_FLAG": {
+          "type": "cds.String",
+          "length": 1
+        },
+        "STATUS_CODE": {
+          "type": "cds.String",
+          "length": 3
+        },
+        "FILE_ID": {
+          "type": "cds.String",
+          "length": 64
+        },
+        "FILE_NAME": {
+          "type": "cds.String",
+          "length": 100
+        },
+        "RECORD_NUMBER": {
+          "type": "cds.Integer"
+        },
+        "BP_CREATION_DATE": {
+          "type": "cds.Timestamp"
+        },
+        "CREATED_BY": {
+          "type": "cds.String",
+          "length": 100
+        },
+        "CREATED_TIMESTAMP": {
+          "type": "cds.Timestamp"
+        },
+        "CHANGED_BY": {
+          "type": "cds.String",
+          "length": 100
+        },
+        "CHANGED_TIMESTAMP": {
+          "type": "cds.Timestamp"
+        }
+      }
+    },
+    "mobi.db.MOBI_DB_AUDIT": {
+      "kind": "entity",
+      "elements": {
+        "AUDIT_ID": {
+          "key": true,
+          "type": "cds.UUID"
+        },
+        "AUDIT_LINE_ITEM": {
+          "key": true,
+          "type": "cds.Integer"
+        },
+        "PROCESS_NAME": {
+          "type": "cds.String",
+          "length": 50
+        },
+        "PROCESS_TYPE": {
+          "type": "cds.String",
+          "length": 20
+        },
+        "MESSAGE_TYPE": {
+          "type": "cds.String",
+          "length": 1
+        },
+        "STATUS_MESSAGE": {
+          "type": "cds.String",
+          "length": 500
+        },
+        "CREATED_BY": {
+          "type": "cds.String",
+          "length": 100
+        },
+        "CREATED_TIMESTAMP": {
+          "type": "cds.Timestamp"
+        }
+      }
+    },
+    "mobi.db.MOBI_DB_TRANSACTION": {
+      "kind": "entity",
+      "elements": {
+        "COMPANY_CODE": {
+          "key": true,
+          "type": "cds.String",
+          "length": 4
+        },
+        "MOBI_REFERENCE_ID": {
+          "key": true,
+          "type": "cds.String",
+          "length": 100
+        },
+        "PAYMENT_TYPE": {
+          "key": true,
+          "type": "cds.String",
+          "length": 20
+        },
+        "AUDIT_ID": {
+          "type": "cds.String",
+          "length": 36
+        },
+        "MOBI_PORTAL_CODE": {
+          "type": "cds.String",
+          "length": 2
+        },
+        "MERCHANT_ID": {
+          "type": "cds.String",
+          "length": 20
+        },
+        "MERCHANT_TYPE": {
+          "type": "cds.String",
+          "length": 50
+        },
+        "MERCHANT_NAME": {
+          "type": "cds.String",
+          "length": 100
+        },
+        "TXN_CREATED_DATE": {
+          "type": "cds.Date"
+        },
+        "TXN_PAID_DATE": {
+          "type": "cds.Date"
+        },
+        "TXN_CREATED_TIME": {
+          "type": "cds.Time"
+        },
+        "TXN_PAID_TIME": {
+          "type": "cds.Time"
+        },
+        "TIME_ZONE": {
+          "type": "cds.String",
+          "length": 3
+        },
+        "PAYMENT_SUB_TYPE": {
+          "type": "cds.String",
+          "length": 50
+        },
+        "PAYMENT_METHOD": {
+          "type": "cds.String",
+          "length": 15
+        },
+        "HOST_NAME": {
+          "type": "cds.String",
+          "length": 15
+        },
+        "TXN_CURRENCY": {
+          "type": "cds.String",
+          "length": 3
+        },
+        "TXN_AMOUNT": {
+          "type": "cds.Decimal",
+          "precision": 18,
+          "scale": 2
+        },
+        "HOST_MDR_AMOUNT": {
+          "type": "cds.Decimal",
+          "precision": 18,
+          "scale": 2
+        },
+        "HOST_FEE_PAYABLE": {
+          "type": "cds.Decimal",
+          "precision": 18,
+          "scale": 2
+        },
+        "MOBI_MDR_AMOUNT": {
+          "type": "cds.Decimal",
+          "precision": 18,
+          "scale": 2
+        },
+        "MDR_REVENUE": {
+          "type": "cds.Decimal",
+          "precision": 18,
+          "scale": 2
+        },
+        "AR_PAYIN": {
+          "type": "cds.Decimal",
+          "precision": 18,
+          "scale": 2
+        },
+        "AP_PAYIN": {
+          "type": "cds.Decimal",
+          "precision": 18,
+          "scale": 2
+        },
+        "AP_PAYOUT": {
+          "type": "cds.Decimal",
+          "precision": 18,
+          "scale": 2
+        },
+        "HOST_REFERENCE_ID": {
+          "type": "cds.String",
+          "length": 100
+        },
+        "MERCHANT_REFERENCE_ID": {
+          "type": "cds.String",
+          "length": 100
+        },
+        "TXN_STATUS": {
+          "type": "cds.String",
+          "length": 15
+        },
+        "BALANCE_CHECK": {
+          "type": "cds.Decimal",
+          "precision": 8,
+          "scale": 5
+        },
+        "ORIGINAL_AMOUNT": {
+          "type": "cds.Decimal",
+          "precision": 18,
+          "scale": 2
+        },
+        "SETTLED_IN_CURRENCY": {
+          "type": "cds.String",
+          "length": 3
+        },
+        "CONVERSION_RATE": {
+          "type": "cds.Decimal",
+          "precision": 20,
+          "scale": 8
+        },
+        "COUNTRY_CODE": {
+          "type": "cds.String",
+          "length": 2
+        },
+        "CONSOL_REF_ID": {
+          "type": "cds.String",
+          "length": 50
+        },
+        "STATUS_CODE": {
+          "type": "cds.String",
+          "length": 20
+        },
+        "CREATED_BY": {
+          "type": "cds.String",
+          "length": 100
+        },
+        "CREATED_TIMESTAMP": {
+          "type": "cds.Timestamp"
+        },
+        "CHANGED_BY": {
+          "type": "cds.String",
+          "length": 100
+        },
+        "CHANGED_TIMESTAMP": {
+          "type": "cds.Timestamp"
+        }
+      }
+    },
+    "mobi.db.MOBI_DB_FILELOG": {
+      "kind": "entity",
+      "elements": {
+        "AUDIT_ID": {
+          "key": true,
+          "type": "cds.String",
+          "length": 36
+        },
+        "FILE_ID": {
+          "type": "cds.String",
+          "length": 64
+        },
+        "FILE_NAME": {
+          "type": "cds.String",
+          "length": 100
+        },
+        "FILE_PATH": {
+          "type": "cds.String",
+          "length": 200
+        },
+        "FILE_SIZE_BYTES": {
+          "type": "cds.Integer"
+        },
+        "FILE_HASH": {
+          "type": "cds.String",
+          "length": 64
+        },
+        "ROW_COUNT_TOTAL": {
+          "type": "cds.Integer"
+        },
+        "ROW_COUNT_VALID": {
+          "type": "cds.Integer"
+        },
+        "ROW_COUNT_ERROR": {
+          "type": "cds.Integer"
+        },
+        "STATUS": {
+          "type": "cds.String",
+          "length": 30
+        },
+        "STATUS_CODE": {
+          "type": "cds.String",
+          "length": 3
+        },
+        "ERROR_DETAIL": {
+          "type": "cds.String",
+          "length": 500
+        },
+        "RECEIVED_AT": {
+          "type": "cds.Timestamp"
+        },
+        "PROCESS_START_AT": {
+          "type": "cds.Timestamp"
+        },
+        "PROCESS_END_AT": {
+          "type": "cds.Timestamp"
+        },
+        "CREATED_BY": {
+          "type": "cds.String",
+          "length": 100
+        },
+        "CREATED_TIMESTAMP": {
+          "type": "cds.Timestamp"
+        },
+        "CHANGED_BY": {
+          "type": "cds.String",
+          "length": 100
+        },
+        "CHANGED_TIMESTAMP": {
+          "type": "cds.Timestamp"
+        }
+      }
+    },
+    "mobi.db.MOBI_DB_FILEBATCH": {
+      "kind": "entity",
+      "elements": {
+        "AUDIT_ID": {
+          "key": true,
+          "type": "cds.String",
+          "length": 36
+        },
+        "BATCH_NO": {
+          "key": true,
+          "type": "cds.Integer"
+        },
+        "FILE_NAME": {
+          "type": "cds.String",
+          "length": 100
+        },
+        "START_INDEX": {
+          "type": "cds.Integer"
+        },
+        "END_INDEX": {
+          "type": "cds.Integer"
+        },
+        "STATUS": {
+          "type": "cds.String",
+          "length": 30
+        },
+        "STATUS_CODE": {
+          "type": "cds.String",
+          "length": 3
+        },
+        "TOTAL_RECORDS": {
+          "type": "cds.Integer"
+        },
+        "SUCCESS_COUNT": {
+          "type": "cds.Integer"
+        },
+        "ERROR_COUNT": {
+          "type": "cds.Integer"
+        },
+        "START_TIME": {
+          "type": "cds.Timestamp"
+        },
+        "END_TIME": {
+          "type": "cds.Timestamp"
+        },
+        "ERROR_DETAIL": {
+          "type": "cds.String",
+          "length": 255
+        }
+      }
+    },
+    "mobi.db.MOBI_DB_CONSOLIDATIONHEADER": {
+      "kind": "entity",
+      "elements": {
+        "CONSOL_REF_ID": {
+          "key": true,
+          "type": "cds.String",
+          "length": 50
+        },
+        "AUDIT_ID": {
+          "type": "cds.String",
+          "length": 36
+        },
+        "HOST_REFERENCE_ID": {
+          "type": "cds.String",
+          "length": 100
+        },
+        "MERCHANT_REFERENCE_ID": {
+          "type": "cds.String",
+          "length": 100
+        },
+        "SAP_REF_DOCUMENT": {
+          "type": "cds.String",
+          "length": 20
+        },
+        "COMPANY_CODE": {
+          "type": "cds.String",
+          "length": 4
+        },
+        "MOBI_PORTAL_CODE": {
+          "type": "cds.String",
+          "length": 2
+        },
+        "PAYMENT_TYPE": {
+          "type": "cds.String",
+          "length": 20
+        },
+        "PAYMENT_SUB_TYPE": {
+          "type": "cds.String",
+          "length": 50
+        },
+        "DOCUMENT_TYPE": {
+          "type": "cds.String",
+          "length": 2
+        },
+        "POSTING_DATE": {
+          "type": "cds.Date"
+        },
+        "DOCUMENT_DATE": {
+          "type": "cds.Date"
+        },
+        "BASELINE_DATE": {
+          "type": "cds.Date"
+        },
+        "TOTAL_DEBIT_AMOUNT": {
+          "type": "cds.Decimal",
+          "precision": 18,
+          "scale": 2
+        },
+        "TOTAL_CREDIT_AMOUNT": {
+          "type": "cds.Decimal",
+          "precision": 18,
+          "scale": 2
+        },
+        "CURRENCY": {
+          "type": "cds.String",
+          "length": 3
+        },
+        "POST_DATE": {
+          "type": "cds.Timestamp"
+        },
+        "HTTP_STATUS": {
+          "type": "cds.Integer"
+        },
+        "STATUS_CODE": {
+          "type": "cds.String",
+          "length": 3
+        },
+        "RETRY_COUNT": {
+          "type": "cds.Integer"
+        },
+        "CREATED_BY": {
+          "type": "cds.String",
+          "length": 100
+        },
+        "CREATED_TIMESTAMP": {
+          "type": "cds.Timestamp"
+        },
+        "CHANGED_BY": {
+          "type": "cds.String",
+          "length": 100
+        },
+        "CHANGED_TIMESTAMP": {
+          "type": "cds.Timestamp"
+        },
+        "items": {
+          "type": "cds.Association",
+          "cardinality": {
+            "max": "*"
+          },
+          "target": "mobi.db.MOBI_DB_CONSOLIDATIONLINEITEM",
+          "on": [
+            {
+              "ref": [
+                "items",
+                "CONSOL_REF_ID"
+              ]
+            },
+            "=",
+            {
+              "ref": [
+                "CONSOL_REF_ID"
+              ]
+            }
+          ]
+        }
+      }
+    },
+    "mobi.db.MOBI_DB_CONSOLIDATIONLINEITEM": {
+      "kind": "entity",
+      "elements": {
+        "CONSOL_REF_ID": {
+          "key": true,
+          "type": "cds.String",
+          "length": 50
+        },
+        "DOC_REF_ITEM": {
+          "key": true,
+          "type": "cds.Integer"
+        },
+        "AUDIT_ID": {
+          "type": "cds.String",
+          "length": 36
+        },
+        "SAP_REF_DOCUMENT": {
+          "type": "cds.String",
+          "length": 20
+        },
+        "HOST_REFERENCE_ID": {
+          "type": "cds.String",
+          "length": 100
+        },
+        "MERCHANT_REFERENCE_ID": {
+          "type": "cds.String",
+          "length": 100
+        },
+        "COMPANY_CODE": {
+          "type": "cds.String",
+          "length": 4
+        },
+        "MOBI_PORTAL_CODE": {
+          "type": "cds.String",
+          "length": 2
+        },
+        "PAYMENT_TYPE": {
+          "type": "cds.String",
+          "length": 20
+        },
+        "PAYMENT_SUB_TYPE": {
+          "type": "cds.String",
+          "length": 50
+        },
+        "MERCHANT_ID": {
+          "type": "cds.String",
+          "length": 20
+        },
+        "SAP_SUPPLIER_NUMBER": {
+          "type": "cds.String",
+          "length": 10
+        },
+        "SAP_CUSTOMER_NUMBER": {
+          "type": "cds.String",
+          "length": 10
+        },
+        "POSTING_DATE": {
+          "type": "cds.Date"
+        },
+        "DOCUMENT_DATE": {
+          "type": "cds.Date"
+        },
+        "BASELINE_DATE": {
+          "type": "cds.Date"
+        },
+        "HOST_NAME": {
+          "type": "cds.String",
+          "length": 15
+        },
+        "CURRENCY": {
+          "type": "cds.String",
+          "length": 3
+        },
+        "HOST_MDR_AMOUNT": {
+          "type": "cds.Decimal",
+          "precision": 18,
+          "scale": 2
+        },
+        "HOST_FEE_PAYABLE": {
+          "type": "cds.Decimal",
+          "precision": 18,
+          "scale": 2
+        },
+        "MDR_REVENUE": {
+          "type": "cds.Decimal",
+          "precision": 18,
+          "scale": 2
+        },
+        "AR_PAYIN": {
+          "type": "cds.Decimal",
+          "precision": 18,
+          "scale": 2
+        },
+        "AP_PAYIN": {
+          "type": "cds.Decimal",
+          "precision": 18,
+          "scale": 2
+        },
+        "AP_PAYOUT": {
+          "type": "cds.Decimal",
+          "precision": 18,
+          "scale": 2
+        },
+        "TRANSACTION_AMOUNT": {
+          "type": "cds.Decimal",
+          "precision": 18,
+          "scale": 2
+        },
+        "GL_ACCOUNT": {
+          "type": "cds.String",
+          "length": 10
+        },
+        "DEBIT_CREDIT_INDICATOR": {
+          "type": "cds.String",
+          "length": 1
+        },
+        "COST_CENTER": {
+          "type": "cds.String",
+          "length": 10
+        },
+        "PROFIT_CENTER": {
+          "type": "cds.String",
+          "length": 10
+        },
+        "DOCUMENT_TYPE": {
+          "type": "cds.String",
+          "length": 2
+        },
+        "POST_DATE": {
+          "type": "cds.Timestamp"
+        },
+        "HTTP_STATUS": {
+          "type": "cds.Integer"
+        },
+        "STATUS_CODE": {
+          "type": "cds.String",
+          "length": 3
+        },
+        "RETRY_COUNT": {
+          "type": "cds.Integer"
+        },
+        "CREATED_BY": {
+          "type": "cds.String",
+          "length": 100
+        },
+        "CREATED_TIMESTAMP": {
+          "type": "cds.Timestamp"
+        },
+        "CHANGED_BY": {
+          "type": "cds.String",
+          "length": 100
+        },
+        "CHANGED_TIMESTAMP": {
+          "type": "cds.Timestamp"
+        },
+        "header": {
+          "type": "cds.Association",
+          "target": "mobi.db.MOBI_DB_CONSOLIDATIONHEADER",
+          "on": [
+            {
+              "ref": [
+                "header",
+                "CONSOL_REF_ID"
+              ]
+            },
+            "=",
+            {
+              "ref": [
+                "CONSOL_REF_ID"
+              ]
+            }
+          ]
+        }
+      }
+    },
+    "mobi.db.MOBI_DB_GLAccounts": {
+      "kind": "entity",
+      "elements": {
+        "GUID": {
+          "key": true,
+          "type": "cds.String",
+          "length": 36
+        },
+        "GL_Accounts": {
+          "key": true,
+          "type": "cds.String",
+          "length": 8
+        },
+        "COMPANY_CODE": {
+          "type": "cds.String",
+          "length": 4
+        },
+        "PAYMENT_TYPE": {
+          "type": "cds.String",
+          "length": 20
+        },
+        "PAYMENT_SUB_TYPE": {
+          "type": "cds.String",
+          "length": 50
+        },
+        "HOST_NAME": {
+          "type": "cds.String",
+          "length": 15
+        },
+        "TXN_AMOUNT": {
+          "type": "cds.String",
+          "length": 1
+        },
+        "HOST_MDR_AMOUNT": {
+          "type": "cds.String",
+          "length": 1
+        },
+        "HOST_FEE_PAYABLE": {
+          "type": "cds.String",
+          "length": 1
+        },
+        "MOBI_MDR_AMOUNT": {
+          "type": "cds.String",
+          "length": 1
+        },
+        "MDR_REVENUE": {
+          "type": "cds.String",
+          "length": 1
+        },
+        "Status": {
+          "type": "cds.String",
+          "length": 2
+        },
+        "CREATED_BY": {
+          "type": "cds.String",
+          "length": 100
+        },
+        "CREATED_TIMESTAMP": {
+          "type": "cds.Timestamp"
+        },
+        "CHANGED_BY": {
+          "type": "cds.String",
+          "length": 100
+        },
+        "CHANGED_TIMESTAMP": {
+          "type": "cds.Timestamp"
+        }
+      }
+    },
+    "mobi.db.MOBI_DB_TRANSACTION_REVERSAL": {
+      "kind": "entity",
+      "elements": {
+        "COMPANY_CODE": {
+          "key": true,
+          "type": "cds.String",
+          "length": 4
+        },
+        "MOBI_REFERENCE_ID": {
+          "key": true,
+          "type": "cds.String",
+          "length": 100
+        },
+        "PAYMENT_TYPE": {
+          "key": true,
+          "type": "cds.String",
+          "length": 20
+        },
+        "AUDIT_ID": {
+          "type": "cds.String",
+          "length": 36
+        },
+        "MOBI_PORTAL_CODE": {
+          "type": "cds.String",
+          "length": 2
+        },
+        "MERCHANT_ID": {
+          "type": "cds.String",
+          "length": 20
+        },
+        "MERCHANT_TYPE": {
+          "type": "cds.String",
+          "length": 50
+        },
+        "MERCHANT_NAME": {
+          "type": "cds.String",
+          "length": 100
+        },
+        "TXN_CREATED_DATE": {
+          "type": "cds.Date"
+        },
+        "TXN_PAID_DATE": {
+          "type": "cds.Date"
+        },
+        "TXN_CREATED_TIME": {
+          "type": "cds.Time"
+        },
+        "TXN_PAID_TIME": {
+          "type": "cds.Time"
+        },
+        "TIME_ZONE": {
+          "type": "cds.String",
+          "length": 3
+        },
+        "PAYMENT_SUB_TYPE": {
+          "type": "cds.String",
+          "length": 50
+        },
+        "PAYMENT_METHOD": {
+          "type": "cds.String",
+          "length": 15
+        },
+        "HOST_NAME": {
+          "type": "cds.String",
+          "length": 15
+        },
+        "TXN_CURRENCY": {
+          "type": "cds.String",
+          "length": 3
+        },
+        "TXN_AMOUNT": {
+          "type": "cds.Decimal",
+          "precision": 18,
+          "scale": 2
+        },
+        "HOST_MDR_AMOUNT": {
+          "type": "cds.Decimal",
+          "precision": 18,
+          "scale": 2
+        },
+        "HOST_FEE_PAYABLE": {
+          "type": "cds.Decimal",
+          "precision": 18,
+          "scale": 2
+        },
+        "MOBI_MDR_AMOUNT": {
+          "type": "cds.Decimal",
+          "precision": 18,
+          "scale": 2
+        },
+        "MDR_REVENUE": {
+          "type": "cds.Decimal",
+          "precision": 18,
+          "scale": 2
+        },
+        "AR_PAYIN": {
+          "type": "cds.Decimal",
+          "precision": 18,
+          "scale": 2
+        },
+        "AP_PAYIN": {
+          "type": "cds.Decimal",
+          "precision": 18,
+          "scale": 2
+        },
+        "AP_PAYOUT": {
+          "type": "cds.Decimal",
+          "precision": 18,
+          "scale": 2
+        },
+        "HOST_REFERENCE_ID": {
+          "type": "cds.String",
+          "length": 100
+        },
+        "MERCHANT_REFERENCE_ID": {
+          "type": "cds.String",
+          "length": 100
+        },
+        "TXN_STATUS": {
+          "type": "cds.String",
+          "length": 15
+        },
+        "BALANCE_CHECK": {
+          "type": "cds.Decimal",
+          "precision": 8,
+          "scale": 5
+        },
+        "ORIGINAL_AMOUNT": {
+          "type": "cds.Decimal",
+          "precision": 18,
+          "scale": 2
+        },
+        "SETTLED_IN_CURRENCY": {
+          "type": "cds.String",
+          "length": 3
+        },
+        "CONVERSION_RATE": {
+          "type": "cds.Decimal",
+          "precision": 20,
+          "scale": 8
+        },
+        "COUNTRY_CODE": {
+          "type": "cds.String",
+          "length": 2
+        },
+        "CONSOL_REF_ID": {
+          "type": "cds.String",
+          "length": 50
+        },
+        "STATUS_CODE": {
+          "type": "cds.String",
+          "length": 20
+        },
+        "CREATED_BY": {
+          "type": "cds.String",
+          "length": 100
+        },
+        "CREATED_TIMESTAMP": {
+          "type": "cds.Timestamp"
+        },
+        "CHANGED_BY": {
+          "type": "cds.String",
+          "length": 100
+        },
+        "CHANGED_TIMESTAMP": {
+          "type": "cds.Timestamp"
+        },
+        "REVERSAL_DOCUMENT": {
+          "type": "cds.String",
+          "length": 20
+        },
+        "REVERSAL_REASON": {
+          "type": "cds.String",
+          "length": 4
+        },
+        "REVERSAL_DATE": {
+          "type": "cds.Date"
+        }
+      }
+    },
+    "mobi.db.MOBI_DB_CONSOLIDATIONHEADER_REVERSAL": {
+      "kind": "entity",
+      "elements": {
+        "CONSOL_REF_ID": {
+          "key": true,
+          "type": "cds.String",
+          "length": 50
+        },
+        "AUDIT_ID": {
+          "type": "cds.String",
+          "length": 36
+        },
+        "SAP_REF_DOCUMENT": {
+          "type": "cds.String",
+          "length": 20
+        },
+        "HOST_REFERENCE_ID": {
+          "type": "cds.String",
+          "length": 100
+        },
+        "MERCHANT_REFERENCE_ID": {
+          "type": "cds.String",
+          "length": 100
+        },
+        "COMPANY_CODE": {
+          "type": "cds.String",
+          "length": 4
+        },
+        "MOBI_PORTAL_CODE": {
+          "type": "cds.String",
+          "length": 2
+        },
+        "PAYMENT_TYPE": {
+          "type": "cds.String",
+          "length": 20
+        },
+        "PAYMENT_SUB_TYPE": {
+          "type": "cds.String",
+          "length": 50
+        },
+        "DOCUMENT_TYPE": {
+          "type": "cds.String",
+          "length": 2
+        },
+        "POSTING_DATE": {
+          "type": "cds.Date"
+        },
+        "DOCUMENT_DATE": {
+          "type": "cds.Date"
+        },
+        "BASELINE_DATE": {
+          "type": "cds.Date"
+        },
+        "TOTAL_DEBIT_AMOUNT": {
+          "type": "cds.Decimal",
+          "precision": 18,
+          "scale": 2
+        },
+        "TOTAL_CREDIT_AMOUNT": {
+          "type": "cds.Decimal",
+          "precision": 18,
+          "scale": 2
+        },
+        "CURRENCY": {
+          "type": "cds.String",
+          "length": 3
+        },
+        "POST_DATE": {
+          "type": "cds.Timestamp"
+        },
+        "HTTP_STATUS": {
+          "type": "cds.Integer"
+        },
+        "STATUS_CODE": {
+          "type": "cds.String",
+          "length": 3
+        },
+        "RETRY_COUNT": {
+          "type": "cds.Integer"
+        },
+        "CREATED_BY": {
+          "type": "cds.String",
+          "length": 100
+        },
+        "CREATED_TIMESTAMP": {
+          "type": "cds.Timestamp"
+        },
+        "CHANGED_BY": {
+          "type": "cds.String",
+          "length": 100
+        },
+        "CHANGED_TIMESTAMP": {
+          "type": "cds.Timestamp"
+        },
+        "REVERSAL_DOCUMENT": {
+          "type": "cds.String",
+          "length": 20
+        },
+        "REVERSAL_REASON": {
+          "type": "cds.String",
+          "length": 4
+        },
+        "REVERSAL_DATE": {
+          "type": "cds.Date"
+        }
+      }
+    },
+    "mobi.db.MOBI_DB_CONSOLIDATIONLINEITEM_REVERSAL": {
+      "kind": "entity",
+      "elements": {
+        "CONSOL_REF_ID": {
+          "key": true,
+          "type": "cds.String",
+          "length": 50
+        },
+        "DOC_REF_ITEM": {
+          "key": true,
+          "type": "cds.Integer"
+        },
+        "AUDIT_ID": {
+          "type": "cds.String",
+          "length": 36
+        },
+        "SAP_REF_DOCUMENT": {
+          "type": "cds.String",
+          "length": 20
+        },
+        "HOST_REFERENCE_ID": {
+          "type": "cds.String",
+          "length": 100
+        },
+        "MERCHANT_REFERENCE_ID": {
+          "type": "cds.String",
+          "length": 100
+        },
+        "COMPANY_CODE": {
+          "type": "cds.String",
+          "length": 4
+        },
+        "MOBI_PORTAL_CODE": {
+          "type": "cds.String",
+          "length": 2
+        },
+        "PAYMENT_TYPE": {
+          "type": "cds.String",
+          "length": 20
+        },
+        "PAYMENT_SUB_TYPE": {
+          "type": "cds.String",
+          "length": 50
+        },
+        "MERCHANT_ID": {
+          "type": "cds.String",
+          "length": 20
+        },
+        "SAP_SUPPLIER_NUMBER": {
+          "type": "cds.String",
+          "length": 10
+        },
+        "SAP_CUSTOMER_NUMBER": {
+          "type": "cds.String",
+          "length": 10
+        },
+        "POSTING_DATE": {
+          "type": "cds.Date"
+        },
+        "DOCUMENT_DATE": {
+          "type": "cds.Date"
+        },
+        "BASELINE_DATE": {
+          "type": "cds.Date"
+        },
+        "HOST_NAME": {
+          "type": "cds.String",
+          "length": 15
+        },
+        "CURRENCY": {
+          "type": "cds.String",
+          "length": 3
+        },
+        "HOST_MDR_AMOUNT": {
+          "type": "cds.Decimal",
+          "precision": 18,
+          "scale": 2
+        },
+        "HOST_FEE_PAYABLE": {
+          "type": "cds.Decimal",
+          "precision": 18,
+          "scale": 2
+        },
+        "MDR_REVENUE": {
+          "type": "cds.Decimal",
+          "precision": 18,
+          "scale": 2
+        },
+        "AR_PAYIN": {
+          "type": "cds.Decimal",
+          "precision": 18,
+          "scale": 2
+        },
+        "AP_PAYIN": {
+          "type": "cds.Decimal",
+          "precision": 18,
+          "scale": 2
+        },
+        "AP_PAYOUT": {
+          "type": "cds.Decimal",
+          "precision": 18,
+          "scale": 2
+        },
+        "TRANSACTION_AMOUNT": {
+          "type": "cds.Decimal",
+          "precision": 18,
+          "scale": 2
+        },
+        "GL_ACCOUNT": {
+          "type": "cds.String",
+          "length": 10
+        },
+        "DEBIT_CREDIT_INDICATOR": {
+          "type": "cds.String",
+          "length": 1
+        },
+        "COST_CENTER": {
+          "type": "cds.String",
+          "length": 10
+        },
+        "PROFIT_CENTER": {
+          "type": "cds.String",
+          "length": 10
+        },
+        "DOCUMENT_TYPE": {
+          "type": "cds.String",
+          "length": 2
+        },
+        "POST_DATE": {
+          "type": "cds.Timestamp"
+        },
+        "HTTP_STATUS": {
+          "type": "cds.Integer"
+        },
+        "STATUS_CODE": {
+          "type": "cds.String",
+          "length": 3
+        },
+        "RETRY_COUNT": {
+          "type": "cds.Integer"
+        },
+        "CREATED_BY": {
+          "type": "cds.String",
+          "length": 100
+        },
+        "CREATED_TIMESTAMP": {
+          "type": "cds.Timestamp"
+        },
+        "CHANGED_BY": {
+          "type": "cds.String",
+          "length": 100
+        },
+        "CHANGED_TIMESTAMP": {
+          "type": "cds.Timestamp"
+        },
+        "REVERSAL_DOCUMENT": {
+          "type": "cds.String",
+          "length": 20
+        },
+        "REVERSAL_REASON": {
+          "type": "cds.String",
+          "length": 4
+        },
+        "REVERSAL_DATE": {
+          "type": "cds.Date"
+        }
+      }
+    },
+    "mobi.db.MOBI_DB_PO_S4_WORKFLOW": {
+      "kind": "entity",
+      "elements": {
+        "PO_NUMBER": {
+          "key": true,
+          "type": "cds.String",
+          "length": 20
+        },
+        "COMPANY_CODE": {
+          "key": true,
+          "type": "cds.String",
+          "length": 4
+        },
+        "DOCUMENT_TYPE": {
+          "type": "cds.String",
+          "length": 10
+        },
+        "RULE_ID": {
+          "type": "cds.String",
+          "length": 20
+        },
+        "LAST_COMPLETED_TASKS": {
+          "type": "cds.Integer"
+        },
+        "MAX_LEVEL": {
+          "type": "cds.Integer"
+        },
+        "TRACKING_STATUS": {
+          "type": "cds.String",
+          "length": 16
+        },
+        "LAST_POLLED_AT": {
+          "type": "cds.Timestamp"
+        },
+        "UPDATED_AT": {
+          "type": "cds.Timestamp"
+        }
+      }
+    },
+    "mobi.db.MOBI_DB_PO_MAIL_LOG": {
+      "kind": "entity",
+      "elements": {
+        "PO_NUMBER": {
+          "key": true,
+          "type": "cds.String",
+          "length": 20
+        },
+        "COMPANY_CODE": {
+          "key": true,
+          "type": "cds.String",
+          "length": 4
+        },
+        "DOCUMENT_TYPE": {
+          "type": "cds.String",
+          "length": 10
+        },
+        "MAIL_STATUS": {
+          "type": "cds.String",
+          "length": 20
+        },
+        "RECIPIENTS": {
+          "type": "cds.String",
+          "length": 1000
+        },
+        "RULE_ID": {
+          "type": "cds.String",
+          "length": 20
+        },
+        "APPROVAL_LEVEL": {
+          "type": "cds.Integer"
+        },
+        "MESSAGE_ID": {
+          "type": "cds.String",
+          "length": 200
+        },
+        "ERROR_MESSAGE": {
+          "type": "cds.String",
+          "length": 500
+        },
+        "RETRY_COUNT": {
+          "type": "cds.Integer",
+          "default": {
+            "val": 0
+          }
+        },
+        "NEXT_RETRY_AT": {
+          "type": "cds.Timestamp"
+        },
+        "RUN_ID": {
+          "type": "cds.String",
+          "length": 36
+        },
+        "CREATED_BY": {
+          "type": "cds.String",
+          "length": 100
+        },
+        "CREATED_TIMESTAMP": {
+          "type": "cds.Timestamp"
+        },
+        "UPDATED_TIMESTAMP": {
+          "type": "cds.Timestamp"
+        }
+      }
+    },
+    "mobi.db.MOBI_DB_PO_SYNC_STATE": {
+      "kind": "entity",
+      "elements": {
+        "STATE_KEY": {
+          "key": true,
+          "type": "cds.String",
+          "length": 50
+        },
+        "LAST_CURSOR_TS": {
+          "type": "cds.Timestamp"
+        },
+        "LAST_RUN_ID": {
+          "type": "cds.String",
+          "length": 36
+        },
+        "UPDATED_TIMESTAMP": {
+          "type": "cds.Timestamp"
+        }
+      }
+    },
+    "DepositConsolidationService": {
+      "@source": "srv/deposit-consolidation.cds",
+      "kind": "service"
+    },
+    "DepositConsolidationService.LineItems": {
+      "kind": "entity",
+      "elements": {
+        "CONSOL_REF_ID": {
+          "key": true,
+          "type": "cds.String",
+          "length": 50
+        },
+        "DOC_REF_ITEM": {
+          "key": true,
+          "type": "cds.Integer"
+        },
+        "SAP_REF_DOCUMENT": {
+          "type": "cds.String",
+          "length": 20
+        },
+        "COMPANY_CODE": {
+          "type": "cds.String",
+          "length": 4
+        },
+        "MOBI_PORTAL_CODE": {
+          "type": "cds.String",
+          "length": 2
+        },
+        "PAYMENT_TYPE": {
+          "type": "cds.String",
+          "length": 20
+        },
+        "PAYMENT_SUB_TYPE": {
+          "type": "cds.String",
+          "length": 50
+        },
+        "HOST_REFERENCE_ID": {
+          "type": "cds.String",
+          "length": 100
+        },
+        "MERCHANT_REFERENCE_ID": {
+          "type": "cds.String",
+          "length": 100
+        },
+        "MERCHANT_ID": {
+          "type": "cds.String",
+          "length": 20
+        },
+        "SAP_SUPPLIER_NUMBER": {
+          "type": "cds.String",
+          "length": 10
+        },
+        "SAP_CUSTOMER_NUMBER": {
+          "type": "cds.String",
+          "length": 10
+        },
+        "POSTING_DATE": {
+          "type": "cds.Date"
+        },
+        "DOCUMENT_DATE": {
+          "type": "cds.Date"
+        },
+        "BASELINE_DATE": {
+          "type": "cds.Date"
+        },
+        "HOST_NAME": {
+          "type": "cds.String",
+          "length": 15
+        },
+        "CURRENCY": {
+          "type": "cds.String",
+          "length": 3
+        },
+        "TRANSACTION_AMOUNT": {
+          "type": "cds.Decimal",
+          "precision": 18,
+          "scale": 2
+        },
+        "GL_ACCOUNT": {
+          "type": "cds.String",
+          "length": 10
+        },
+        "DEBIT_CREDIT_INDICATOR": {
+          "type": "cds.String",
+          "length": 1
+        },
+        "COST_CENTER": {
+          "type": "cds.String",
+          "length": 10
+        },
+        "PROFIT_CENTER": {
+          "type": "cds.String",
+          "length": 10
+        },
+        "DOCUMENT_TYPE": {
+          "type": "cds.String",
+          "length": 2
+        },
+        "STATUS_CODE": {
+          "type": "cds.String",
+          "length": 3
+        },
+        "CONSOL_STATUS": {
+          "type": "cds.String",
+          "length": 3
+        },
+        "POST_DATE": {
+          "type": "cds.Timestamp"
+        },
+        "HTTP_STATUS": {
+          "type": "cds.Integer"
+        },
+        "RETRY_COUNT": {
+          "type": "cds.Integer"
+        },
+        "CREATED_BY": {
+          "type": "cds.String",
+          "length": 50
+        },
+        "CREATED_TIMESTAMP": {
+          "type": "cds.Timestamp"
+        },
+        "CHANGED_BY": {
+          "type": "cds.String",
+          "length": 50
+        },
+        "CHANGED_TIMESTAMP": {
+          "type": "cds.Timestamp"
+        }
+      }
+    },
+    "DepositConsolidationService.Headers": {
+      "kind": "entity",
+      "projection": {
+        "from": {
+          "ref": [
+            "mobi.db.MOBI_DB_CONSOLIDATIONHEADER"
+          ]
+        },
+        "where": [
+          {
+            "ref": [
+              "PAYMENT_TYPE"
+            ]
+          },
+          "=",
+          {
+            "val": "DEPOSIT"
+          }
+        ]
+      },
+      "elements": {
+        "CONSOL_REF_ID": {
+          "key": true,
+          "type": "cds.String",
+          "length": 50
+        },
+        "AUDIT_ID": {
+          "type": "cds.String",
+          "length": 36
+        },
+        "HOST_REFERENCE_ID": {
+          "type": "cds.String",
+          "length": 100
+        },
+        "MERCHANT_REFERENCE_ID": {
+          "type": "cds.String",
+          "length": 100
+        },
+        "SAP_REF_DOCUMENT": {
+          "type": "cds.String",
+          "length": 20
+        },
+        "COMPANY_CODE": {
+          "type": "cds.String",
+          "length": 4
+        },
+        "MOBI_PORTAL_CODE": {
+          "type": "cds.String",
+          "length": 2
+        },
+        "PAYMENT_TYPE": {
+          "type": "cds.String",
+          "length": 20
+        },
+        "PAYMENT_SUB_TYPE": {
+          "type": "cds.String",
+          "length": 50
+        },
+        "DOCUMENT_TYPE": {
+          "type": "cds.String",
+          "length": 2
+        },
+        "POSTING_DATE": {
+          "type": "cds.Date"
+        },
+        "DOCUMENT_DATE": {
+          "type": "cds.Date"
+        },
+        "BASELINE_DATE": {
+          "type": "cds.Date"
+        },
+        "TOTAL_DEBIT_AMOUNT": {
+          "type": "cds.Decimal",
+          "precision": 18,
+          "scale": 2
+        },
+        "TOTAL_CREDIT_AMOUNT": {
+          "type": "cds.Decimal",
+          "precision": 18,
+          "scale": 2
+        },
+        "CURRENCY": {
+          "type": "cds.String",
+          "length": 3
+        },
+        "POST_DATE": {
+          "type": "cds.Timestamp"
+        },
+        "HTTP_STATUS": {
+          "type": "cds.Integer"
+        },
+        "STATUS_CODE": {
+          "type": "cds.String",
+          "length": 3
+        },
+        "RETRY_COUNT": {
+          "type": "cds.Integer"
+        },
+        "CREATED_BY": {
+          "type": "cds.String",
+          "length": 100
+        },
+        "CREATED_TIMESTAMP": {
+          "type": "cds.Timestamp"
+        },
+        "CHANGED_BY": {
+          "type": "cds.String",
+          "length": 100
+        },
+        "CHANGED_TIMESTAMP": {
+          "type": "cds.Timestamp"
+        },
+        "items": {
+          "type": "cds.Association",
+          "cardinality": {
+            "max": "*"
+          },
+          "target": "mobi.db.MOBI_DB_CONSOLIDATIONLINEITEM",
+          "on": [
+            {
+              "ref": [
+                "items",
+                "CONSOL_REF_ID"
+              ]
+            },
+            "=",
+            {
+              "ref": [
+                "CONSOL_REF_ID"
+              ]
+            }
+          ]
+        }
+      }
+    },
+    "DepositConsolidationService.DepositConsolidationRunResult": {
+      "kind": "type",
+      "elements": {
+        "scenario": {
+          "type": "cds.String",
+          "length": 40
+        },
+        "dryRun": {
+          "type": "cds.Boolean"
+        },
+        "inputTransactions": {
+          "type": "cds.Integer"
+        },
+        "skippedTransactions": {
+          "type": "cds.Integer"
+        },
+        "glAccountMissing": {
+          "type": "cds.Integer"
+        },
+        "bpMasterMissing": {
+          "type": "cds.Integer"
+        },
+        "errorRecordsUpdated": {
+          "type": "cds.Integer"
+        },
+        "headersCreated": {
+          "type": "cds.Integer"
+        },
+        "lineItemsCreated": {
+          "type": "cds.Integer"
+        },
+        "transactionsUpdated": {
+          "type": "cds.Integer"
+        },
+        "consolRefIds": {
+          "type": "cds.String",
+          "length": 5000
+        },
+        "consolidationErrorFile": {
+          "type": "cds.String",
+          "length": 200
+        },
+        "message": {
+          "type": "cds.String",
+          "length": 500
+        }
+      }
+    },
+    "DepositConsolidationService.runDepositConsolidation": {
+      "kind": "action",
+      "params": {
+        "companyCode": {
+          "type": "cds.String",
+          "length": 4
+        },
+        "postingDate": {
+          "type": "cds.Date"
+        },
+        "documentDate": {
+          "type": "cds.Date"
+        },
+        "baselineDate": {
+          "type": "cds.Date"
+        },
+        "dryRun": {
+          "type": "cds.Boolean"
+        }
+      },
+      "returns": {
+        "type": "DepositConsolidationService.DepositConsolidationRunResult"
+      }
+    },
+    "DepositConsolidationService.updateBatchPostingResults": {
+      "kind": "action",
+      "params": {
+        "items": {
+          "items": {
+            "elements": {
+              "consolRefId": {
+                "type": "cds.String",
+                "length": 50
+              },
+              "sapRefDocument": {
+                "type": "cds.String",
+                "length": 20
+              },
+              "statusCode": {
+                "type": "cds.String",
+                "length": 3
+              },
+              "httpStatus": {
+                "type": "cds.Integer"
+              },
+              "errorDetail": {
+                "type": "cds.String",
+                "length": 255
+              }
+            }
+          }
+        }
+      },
+      "returns": {
+        "items": {
+          "elements": {
+            "consolRefId": {
+              "type": "cds.String",
+              "length": 50
+            },
+            "sapRefDocument": {
+              "type": "cds.String",
+              "length": 20
+            },
+            "statusCode": {
+              "type": "cds.String",
+              "length": 3
+            },
+            "httpStatus": {
+              "type": "cds.Integer"
+            },
+            "errorDetail": {
+              "type": "cds.String",
+              "length": 500
+            },
+            "message": {
+              "type": "cds.String",
+              "length": 500
+            }
+          }
+        }
+      }
+    },
+    "DomesticSettlementConsolidationService": {
+      "@source": "srv/domestic-settlement-consolidation.cds",
+      "kind": "service"
+    },
+    "DomesticSettlementConsolidationService.LineItems": {
+      "kind": "entity",
+      "@cds.persistence.skip": true,
+      "@restrict": [
+        {
+          "grant": "READ",
+          "to": "Read"
+        },
+        {
+          "grant": "READ",
+          "to": "OperationsTrigger"
+        },
+        {
+          "grant": "UPDATE",
+          "to": "OperationsTrigger"
+        },
+        {
+          "grant": "READ",
+          "to": "PostingCallback"
+        }
+      ],
+      "elements": {
+        "CONSOL_REF_ID": {
+          "key": true,
+          "type": "cds.String",
+          "length": 50
+        },
+        "DOC_REF_ITEM": {
+          "key": true,
+          "type": "cds.Integer"
+        },
+        "SAP_REF_DOCUMENT": {
+          "type": "cds.String",
+          "length": 20
+        },
+        "COMPANY_CODE": {
+          "type": "cds.String",
+          "length": 4
+        },
+        "MOBI_PORTAL_CODE": {
+          "type": "cds.String",
+          "length": 2
+        },
+        "PAYMENT_TYPE": {
+          "type": "cds.String",
+          "length": 20
+        },
+        "PAYMENT_SUB_TYPE": {
+          "type": "cds.String",
+          "length": 30
+        },
+        "MERCHANT_ID": {
+          "type": "cds.String",
+          "length": 20
+        },
+        "SAP_SUPPLIER_NUMBER": {
+          "type": "cds.String",
+          "length": 10
+        },
+        "POSTING_DATE": {
+          "type": "cds.Date"
+        },
+        "DOCUMENT_DATE": {
+          "type": "cds.Date"
+        },
+        "BASELINE_DATE": {
+          "type": "cds.Date"
+        },
+        "CURRENCY": {
+          "type": "cds.String",
+          "length": 3
+        },
+        "AP_PAYOUT": {
+          "type": "cds.Decimal",
+          "precision": 18,
+          "scale": 2
+        },
+        "TRANSACTION_AMOUNT": {
+          "type": "cds.Decimal",
+          "precision": 18,
+          "scale": 2
+        },
+        "HOST_MDR_AMOUNT": {
+          "type": "cds.Decimal",
+          "precision": 18,
+          "scale": 2
+        },
+        "HOST_FEE_PAYABLE": {
+          "type": "cds.Decimal",
+          "precision": 18,
+          "scale": 2
+        },
+        "GL_ACCOUNT": {
+          "type": "cds.String",
+          "length": 10
+        },
+        "DEBIT_CREDIT_INDICATOR": {
+          "type": "cds.String",
+          "length": 1
+        },
+        "COST_CENTER": {
+          "type": "cds.String",
+          "length": 10
+        },
+        "PROFIT_CENTER": {
+          "type": "cds.String",
+          "length": 10
+        },
+        "DOCUMENT_TYPE": {
+          "type": "cds.String",
+          "length": 2
+        },
+        "STATUS_CODE": {
+          "type": "cds.String",
+          "length": 3
+        },
+        "CONSOL_STATUS": {
+          "type": "cds.String",
+          "length": 3
+        },
+        "POST_DATE": {
+          "type": "cds.Timestamp"
+        },
+        "HTTP_STATUS": {
+          "type": "cds.Integer"
+        },
+        "RETRY_COUNT": {
+          "type": "cds.Integer"
+        },
+        "CREATED_BY": {
+          "type": "cds.String",
+          "length": 50
+        },
+        "CREATED_TIMESTAMP": {
+          "type": "cds.Timestamp"
+        },
+        "CHANGED_BY": {
+          "type": "cds.String",
+          "length": 50
+        },
+        "CHANGED_TIMESTAMP": {
+          "type": "cds.Timestamp"
+        }
+      }
+    },
+    "DomesticSettlementConsolidationService.DomesticSettlementConsolidationRunResult": {
+      "kind": "type",
+      "elements": {
+        "scenario": {
+          "type": "cds.String",
+          "length": 40
+        },
+        "dryRun": {
+          "type": "cds.Boolean"
+        },
+        "inputTransactions": {
+          "type": "cds.Integer"
+        },
+        "skippedTransactions": {
+          "type": "cds.Integer"
+        },
+        "glAccountMissing": {
+          "type": "cds.Integer"
+        },
+        "bpMasterMissing": {
+          "type": "cds.Integer"
+        },
+        "errorRecordsUpdated": {
+          "type": "cds.Integer"
+        },
+        "headersCreated": {
+          "type": "cds.Integer"
+        },
+        "lineItemsCreated": {
+          "type": "cds.Integer"
+        },
+        "transactionsUpdated": {
+          "type": "cds.Integer"
+        },
+        "consolRefIds": {
+          "type": "cds.String",
+          "length": 5000
+        },
+        "consolidationErrorFile": {
+          "type": "cds.String",
+          "length": 200
+        },
+        "message": {
+          "type": "cds.String",
+          "length": 500
+        }
+      }
+    },
+    "DomesticSettlementConsolidationService.runDomesticSettlementConsolidation": {
+      "kind": "action",
+      "params": {
+        "companyCode": {
+          "type": "cds.String",
+          "length": 4
+        },
+        "postingDate": {
+          "type": "cds.Date"
+        },
+        "documentDate": {
+          "type": "cds.Date"
+        },
+        "baselineDate": {
+          "type": "cds.Date"
+        },
+        "dryRun": {
+          "type": "cds.Boolean"
+        }
+      },
+      "returns": {
+        "type": "DomesticSettlementConsolidationService.DomesticSettlementConsolidationRunResult"
+      }
+    },
+    "DomesticSettlementConsolidationService.updateBatchPostingResults": {
+      "kind": "action",
+      "@requires": "PostingCallback",
+      "params": {
+        "items": {
+          "items": {
+            "elements": {
+              "consolRefId": {
+                "type": "cds.String",
+                "length": 50
+              },
+              "sapRefDocument": {
+                "type": "cds.String",
+                "length": 20
+              },
+              "statusCode": {
+                "type": "cds.String",
+                "length": 3
+              },
+              "httpStatus": {
+                "type": "cds.Integer"
+              },
+              "errorDetail": {
+                "type": "cds.String",
+                "length": 255
+              }
+            }
+          }
+        }
+      },
+      "returns": {
+        "items": {
+          "elements": {
+            "consolRefId": {
+              "type": "cds.String",
+              "length": 50
+            },
+            "sapRefDocument": {
+              "type": "cds.String",
+              "length": 20
+            },
+            "statusCode": {
+              "type": "cds.String",
+              "length": 3
+            },
+            "httpStatus": {
+              "type": "cds.Integer"
+            },
+            "errorDetail": {
+              "type": "cds.String",
+              "length": 500
+            },
+            "message": {
+              "type": "cds.String",
+              "length": 500
+            }
+          }
+        }
+      }
+    },
+    "VlGlAccounts": {
+      "@source": "srv/glaccount-service.cds",
+      "kind": "service"
+    },
+    "VlGlAccounts.valuelookup": {
+      "kind": "entity",
+      "projection": {
+        "from": {
+          "ref": [
+            "mobi.db.MOBI_DB_GLAccounts"
+          ]
+        }
+      },
+      "elements": {
+        "GUID": {
+          "key": true,
+          "type": "cds.String",
+          "length": 36
+        },
+        "GL_Accounts": {
+          "key": true,
+          "type": "cds.String",
+          "length": 8
+        },
+        "COMPANY_CODE": {
+          "type": "cds.String",
+          "length": 4
+        },
+        "PAYMENT_TYPE": {
+          "type": "cds.String",
+          "length": 20
+        },
+        "PAYMENT_SUB_TYPE": {
+          "type": "cds.String",
+          "length": 50
+        },
+        "HOST_NAME": {
+          "type": "cds.String",
+          "length": 15
+        },
+        "TXN_AMOUNT": {
+          "type": "cds.String",
+          "length": 1
+        },
+        "HOST_MDR_AMOUNT": {
+          "type": "cds.String",
+          "length": 1
+        },
+        "HOST_FEE_PAYABLE": {
+          "type": "cds.String",
+          "length": 1
+        },
+        "MOBI_MDR_AMOUNT": {
+          "type": "cds.String",
+          "length": 1
+        },
+        "MDR_REVENUE": {
+          "type": "cds.String",
+          "length": 1
+        },
+        "Status": {
+          "type": "cds.String",
+          "length": 2
+        },
+        "CREATED_BY": {
+          "type": "cds.String",
+          "length": 100
+        },
+        "CREATED_TIMESTAMP": {
+          "type": "cds.Timestamp"
+        },
+        "CHANGED_BY": {
+          "type": "cds.String",
+          "length": 100
+        },
+        "CHANGED_TIMESTAMP": {
+          "type": "cds.Timestamp"
+        }
+      }
+    },
+    "VlGlAccounts.validateGLAccounts": {
+      "kind": "action",
+      "@requires": "Read",
+      "params": {
+        "glAccounts": {
+          "items": {
+            "type": "cds.String"
+          }
+        }
+      },
+      "returns": {
+        "items": {
+          "type": "cds.String"
+        }
+      }
+    },
+    "VlGlAccounts.uploadExcelData": {
+      "kind": "action",
+      "@requires": "Admin",
+      "params": {
+        "data": {
+          "items": {
+            "type": "VlGlAccounts.valuelookup"
+          }
+        }
+      },
+      "returns": {
+        "type": "cds.String"
+      }
+    },
+    "VlGlAccounts.displayGLData": {
+      "kind": "action",
+      "@requires": "Read",
+      "returns": {
+        "items": {
+          "type": "VlGlAccounts.valuelookup"
+        }
+      }
+    },
+    "JournalEntryReversalService": {
+      "@source": "srv/journal-entry-reversal.cds",
+      "kind": "service",
+      "@path": "journal-entry-reversal"
+    },
+    "JournalEntryReversalService.ReversalAudit": {
+      "kind": "entity",
+      "@readonly": true,
+      "@restrict": [
+        {
+          "grant": "READ",
+          "to": "Read"
+        },
+        {
+          "grant": "READ",
+          "to": "OperationsTrigger"
+        },
+        {
+          "grant": "READ",
+          "to": "Jobs"
+        }
+      ],
+      "projection": {
+        "from": {
+          "ref": [
+            "mobi.db.MOBI_DB_AUDIT"
+          ]
+        }
+      },
+      "elements": {
+        "AUDIT_ID": {
+          "key": true,
+          "type": "cds.UUID"
+        },
+        "AUDIT_LINE_ITEM": {
+          "key": true,
+          "type": "cds.Integer"
+        },
+        "PROCESS_NAME": {
+          "type": "cds.String",
+          "length": 50
+        },
+        "PROCESS_TYPE": {
+          "type": "cds.String",
+          "length": 20
+        },
+        "MESSAGE_TYPE": {
+          "type": "cds.String",
+          "length": 1
+        },
+        "STATUS_MESSAGE": {
+          "type": "cds.String",
+          "length": 500
+        },
+        "CREATED_BY": {
+          "type": "cds.String",
+          "length": 100
+        },
+        "CREATED_TIMESTAMP": {
+          "type": "cds.Timestamp"
+        }
+      }
+    },
+    "JournalEntryReversalService.ReversalSyncResult": {
+      "kind": "type",
+      "elements": {
+        "runId": {
+          "type": "cds.String",
+          "length": 36
+        },
+        "fromDate": {
+          "type": "cds.Date"
+        },
+        "toDate": {
+          "type": "cds.Date"
+        },
+        "read": {
+          "type": "cds.Integer"
+        },
+        "moved": {
+          "type": "cds.Integer"
+        },
+        "alreadyReversed": {
+          "type": "cds.Integer"
+        },
+        "ignoredNonBtp": {
+          "type": "cds.Integer"
+        },
+        "skipped": {
+          "type": "cds.Integer"
+        },
+        "failed": {
+          "type": "cds.Integer"
+        },
+        "transactionRows": {
+          "type": "cds.Integer"
+        },
+        "headerRows": {
+          "type": "cds.Integer"
+        },
+        "lineItemRows": {
+          "type": "cds.Integer"
+        },
+        "auditDetailRows": {
+          "type": "cds.Integer"
+        },
+        "reversedDocuments": {
+          "items": {
+            "elements": {
+              "companyCode": {
+                "type": "cds.String",
+                "length": 4
+              },
+              "consolidationRefId": {
+                "type": "cds.String",
+                "length": 50
+              },
+              "originalDocument": {
+                "type": "cds.String",
+                "length": 20
+              },
+              "reversalDocument": {
+                "type": "cds.String",
+                "length": 20
+              },
+              "transactionRows": {
+                "type": "cds.Integer"
+              },
+              "lineItemRows": {
+                "type": "cds.Integer"
+              }
+            }
+          }
+        },
+        "message": {
+          "type": "cds.String",
+          "length": 500
+        }
+      }
+    },
+    "JournalEntryReversalService.syncReversedDocuments": {
+      "kind": "action",
+      "returns": {
+        "type": "JournalEntryReversalService.ReversalSyncResult"
+      }
+    },
+    "IngestionMasterService": {
+      "@source": "srv/master-ingestion.cds",
+      "kind": "service"
+    },
+    "IngestionMasterService.Master": {
+      "kind": "entity",
+      "@restrict": [
+        {
+          "grant": "*",
+          "to": "AdminMasterBP"
+        },
+        {
+          "grant": "READ",
+          "to": "OperationsTrigger"
+        },
+        {
+          "grant": "READ",
+          "to": "PostingCallback"
+        }
+      ],
+      "projection": {
+        "from": {
+          "ref": [
+            "mobi.db.MOBI_DB_MASTER"
+          ]
+        }
+      },
+      "elements": {
+        "ID": {
+          "key": true,
+          "type": "cds.String",
+          "length": 20
+        },
+        "AUDIT_ID": {
+          "type": "cds.String",
+          "length": 36
+        },
+        "MOBI_PORTAL_CODE": {
+          "type": "cds.String",
+          "length": 2
+        },
+        "SAP_COMPANY_CODE": {
+          "type": "cds.String",
+          "length": 4
+        },
+        "TYPE": {
+          "type": "cds.String",
+          "length": 20
+        },
+        "ADDRESS1": {
+          "type": "cds.String",
+          "length": 255
+        },
+        "POSTAL_CODE": {
+          "type": "cds.String",
+          "length": 10
+        },
+        "COUNTRY": {
+          "type": "cds.String",
+          "length": 80
+        },
+        "COUNTRY_CODE": {
+          "type": "cds.String",
+          "length": 2
+        },
+        "BUSINESS_REG_NO_TIN": {
+          "type": "cds.String",
+          "length": 50
+        },
+        "MASTER_NAME": {
+          "type": "cds.String",
+          "length": 40
+        },
+        "EXTERNAL_BP_NUMBER": {
+          "type": "cds.String",
+          "length": 20
+        },
+        "BP_NUMBER": {
+          "type": "cds.String",
+          "length": 10
+        },
+        "GROUPING": {
+          "type": "cds.String",
+          "length": 4
+        },
+        "NAME": {
+          "type": "cds.String",
+          "length": 40
+        },
+        "STREET": {
+          "type": "cds.String",
+          "length": 60
+        },
+        "COUNTRY_REGION": {
+          "type": "cds.String",
+          "length": 10
+        },
+        "BP_TAX_LONG_NUMBER": {
+          "type": "cds.String",
+          "length": 50
+        },
+        "LANGUAGE": {
+          "type": "cds.String",
+          "length": 2
+        },
+        "RECONCILIATION_ACCOUNT": {
+          "type": "cds.String",
+          "length": 10
+        },
+        "CHECK_DUPLICATE_INVOICE_IND": {
+          "type": "cds.String",
+          "length": 1
+        },
+        "PURCHASING_ORGANIZATION": {
+          "type": "cds.String",
+          "length": 4
+        },
+        "GR_BASED_INVOICE_IND": {
+          "type": "cds.String",
+          "length": 1
+        },
+        "BUSINESS_PARTNER_CATEGORY": {
+          "type": "cds.String",
+          "length": 1
+        },
+        "BUSINESS_PARTNER_ROLE": {
+          "type": "cds.String",
+          "length": 20
+        },
+        "SALES_ORGANIZATION": {
+          "type": "cds.String",
+          "length": 4
+        },
+        "ACTIVE_FLAG": {
+          "type": "cds.String",
+          "length": 1
+        },
+        "STATUS_CODE": {
+          "type": "cds.String",
+          "length": 3
+        },
+        "FILE_ID": {
+          "type": "cds.String",
+          "length": 64
+        },
+        "FILE_NAME": {
+          "type": "cds.String",
+          "length": 100
+        },
+        "RECORD_NUMBER": {
+          "type": "cds.Integer"
+        },
+        "BP_CREATION_DATE": {
+          "type": "cds.Timestamp"
+        },
+        "CREATED_BY": {
+          "type": "cds.String",
+          "length": 100
+        },
+        "CREATED_TIMESTAMP": {
+          "type": "cds.Timestamp"
+        },
+        "CHANGED_BY": {
+          "type": "cds.String",
+          "length": 100
+        },
+        "CHANGED_TIMESTAMP": {
+          "type": "cds.Timestamp"
+        }
+      }
+    },
+    "IngestionMasterService.FileLogs": {
+      "kind": "entity",
+      "@restrict": [
+        {
+          "grant": "*",
+          "to": "AdminMasterBP"
+        },
+        {
+          "grant": "READ",
+          "to": "OperationsTrigger"
+        }
+      ],
+      "projection": {
+        "from": {
+          "ref": [
+            "mobi.db.MOBI_DB_FILELOG"
+          ]
+        }
+      },
+      "elements": {
+        "AUDIT_ID": {
+          "key": true,
+          "type": "cds.String",
+          "length": 36
+        },
+        "FILE_ID": {
+          "type": "cds.String",
+          "length": 64
+        },
+        "FILE_NAME": {
+          "type": "cds.String",
+          "length": 100
+        },
+        "FILE_PATH": {
+          "type": "cds.String",
+          "length": 200
+        },
+        "FILE_SIZE_BYTES": {
+          "type": "cds.Integer"
+        },
+        "FILE_HASH": {
+          "type": "cds.String",
+          "length": 64
+        },
+        "ROW_COUNT_TOTAL": {
+          "type": "cds.Integer"
+        },
+        "ROW_COUNT_VALID": {
+          "type": "cds.Integer"
+        },
+        "ROW_COUNT_ERROR": {
+          "type": "cds.Integer"
+        },
+        "STATUS": {
+          "type": "cds.String",
+          "length": 30
+        },
+        "STATUS_CODE": {
+          "type": "cds.String",
+          "length": 3
+        },
+        "ERROR_DETAIL": {
+          "type": "cds.String",
+          "length": 500
+        },
+        "RECEIVED_AT": {
+          "type": "cds.Timestamp"
+        },
+        "PROCESS_START_AT": {
+          "type": "cds.Timestamp"
+        },
+        "PROCESS_END_AT": {
+          "type": "cds.Timestamp"
+        },
+        "CREATED_BY": {
+          "type": "cds.String",
+          "length": 100
+        },
+        "CREATED_TIMESTAMP": {
+          "type": "cds.Timestamp"
+        },
+        "CHANGED_BY": {
+          "type": "cds.String",
+          "length": 100
+        },
+        "CHANGED_TIMESTAMP": {
+          "type": "cds.Timestamp"
+        }
+      }
+    },
+    "IngestionMasterService.FileBatches": {
+      "kind": "entity",
+      "@restrict": [
+        {
+          "grant": "*",
+          "to": "AdminMasterBP"
+        },
+        {
+          "grant": "READ",
+          "to": "OperationsTrigger"
+        }
+      ],
+      "projection": {
+        "from": {
+          "ref": [
+            "mobi.db.MOBI_DB_FILEBATCH"
+          ]
+        }
+      },
+      "elements": {
+        "AUDIT_ID": {
+          "key": true,
+          "type": "cds.String",
+          "length": 36
+        },
+        "BATCH_NO": {
+          "key": true,
+          "type": "cds.Integer"
+        },
+        "FILE_NAME": {
+          "type": "cds.String",
+          "length": 100
+        },
+        "START_INDEX": {
+          "type": "cds.Integer"
+        },
+        "END_INDEX": {
+          "type": "cds.Integer"
+        },
+        "STATUS": {
+          "type": "cds.String",
+          "length": 30
+        },
+        "STATUS_CODE": {
+          "type": "cds.String",
+          "length": 3
+        },
+        "TOTAL_RECORDS": {
+          "type": "cds.Integer"
+        },
+        "SUCCESS_COUNT": {
+          "type": "cds.Integer"
+        },
+        "ERROR_COUNT": {
+          "type": "cds.Integer"
+        },
+        "START_TIME": {
+          "type": "cds.Timestamp"
+        },
+        "END_TIME": {
+          "type": "cds.Timestamp"
+        },
+        "ERROR_DETAIL": {
+          "type": "cds.String",
+          "length": 255
+        }
+      }
+    },
+    "IngestionMasterService.getStatus": {
+      "kind": "function",
+      "returns": {
+        "type": "cds.String"
+      }
+    },
+    "IngestionMasterService.triggerMasterIngestion": {
+      "kind": "action",
+      "returns": {
+        "elements": {
+          "filesProcessed": {
+            "type": "cds.Integer"
+          },
+          "message": {
+            "type": "cds.String"
+          },
+          "logs": {
+            "items": {
+              "type": "cds.String"
+            }
+          }
+        }
+      }
+    },
+    "IngestionMasterService.replicateMasterStatusToAudit": {
+      "kind": "action",
+      "@requires": "PostingCallback",
+      "params": {
+        "items": {
+          "items": {
+            "elements": {
+              "ID": {
+                "type": "cds.String",
+                "length": 20
+              },
+              "BP_NUMBER": {
+                "type": "cds.String",
+                "length": 20
+              },
+              "POSTING_STATUS": {
+                "type": "cds.String",
+                "length": 2
+              },
+              "STATUS_CODE": {
+                "type": "cds.String",
+                "length": 3
+              },
+              "ERROR_DETAIL": {
+                "type": "cds.String",
+                "length": 500
+              }
+            }
+          }
+        }
+      },
+      "returns": {
+        "elements": {
+          "updated": {
+            "type": "cds.Integer"
+          },
+          "message": {
+            "type": "cds.String"
+          },
+          "merchantId": {
+            "type": "cds.String",
+            "length": 20
+          },
+          "BP_NUMBER": {
+            "type": "cds.String",
+            "length": 20
+          }
+        }
+      }
+    },
+    "IngestionMasterService.lookupMerchant": {
+      "kind": "action",
+      "@requires": "AdminMasterBP",
+      "params": {
+        "portalCode": {
+          "type": "cds.String",
+          "length": 2
+        },
+        "companyCode": {
+          "type": "cds.String",
+          "length": 4
+        },
+        "merchantId": {
+          "type": "cds.String",
+          "length": 20
+        }
+      },
+      "returns": {
+        "elements": {
+          "found": {
+            "type": "cds.Boolean"
+          },
+          "countryCode": {
+            "type": "cds.String",
+            "length": 2
+          },
+          "merchantName": {
+            "type": "cds.String",
+            "length": 40
+          },
+          "activeFlag": {
+            "type": "cds.String",
+            "length": 1
+          }
+        }
+      }
+    },
+    "MasterUploadService": {
+      "@source": "srv/master-upload-service.cds",
+      "kind": "service",
+      "@requires": "authenticated-user",
+      "@path": "master-upload"
+    },
+    "MasterUploadService.Master": {
+      "kind": "entity",
+      "@restrict": [
+        {
+          "grant": "*",
+          "to": "AdminMasterBP"
+        }
+      ],
+      "projection": {
+        "from": {
+          "ref": [
+            "mobi.db.MOBI_DB_MASTER"
+          ]
+        }
+      },
+      "elements": {
+        "ID": {
+          "key": true,
+          "type": "cds.String",
+          "length": 20
+        },
+        "AUDIT_ID": {
+          "type": "cds.String",
+          "length": 36
+        },
+        "MOBI_PORTAL_CODE": {
+          "type": "cds.String",
+          "length": 2
+        },
+        "SAP_COMPANY_CODE": {
+          "type": "cds.String",
+          "length": 4
+        },
+        "TYPE": {
+          "type": "cds.String",
+          "length": 20
+        },
+        "ADDRESS1": {
+          "type": "cds.String",
+          "length": 255
+        },
+        "POSTAL_CODE": {
+          "type": "cds.String",
+          "length": 10
+        },
+        "COUNTRY": {
+          "type": "cds.String",
+          "length": 80
+        },
+        "COUNTRY_CODE": {
+          "type": "cds.String",
+          "length": 2
+        },
+        "BUSINESS_REG_NO_TIN": {
+          "type": "cds.String",
+          "length": 50
+        },
+        "MASTER_NAME": {
+          "type": "cds.String",
+          "length": 40
+        },
+        "EXTERNAL_BP_NUMBER": {
+          "type": "cds.String",
+          "length": 20
+        },
+        "BP_NUMBER": {
+          "type": "cds.String",
+          "length": 10
+        },
+        "GROUPING": {
+          "type": "cds.String",
+          "length": 4
+        },
+        "NAME": {
+          "type": "cds.String",
+          "length": 40
+        },
+        "STREET": {
+          "type": "cds.String",
+          "length": 60
+        },
+        "COUNTRY_REGION": {
+          "type": "cds.String",
+          "length": 10
+        },
+        "BP_TAX_LONG_NUMBER": {
+          "type": "cds.String",
+          "length": 50
+        },
+        "LANGUAGE": {
+          "type": "cds.String",
+          "length": 2
+        },
+        "RECONCILIATION_ACCOUNT": {
+          "type": "cds.String",
+          "length": 10
+        },
+        "CHECK_DUPLICATE_INVOICE_IND": {
+          "type": "cds.String",
+          "length": 1
+        },
+        "PURCHASING_ORGANIZATION": {
+          "type": "cds.String",
+          "length": 4
+        },
+        "GR_BASED_INVOICE_IND": {
+          "type": "cds.String",
+          "length": 1
+        },
+        "BUSINESS_PARTNER_CATEGORY": {
+          "type": "cds.String",
+          "length": 1
+        },
+        "BUSINESS_PARTNER_ROLE": {
+          "type": "cds.String",
+          "length": 20
+        },
+        "SALES_ORGANIZATION": {
+          "type": "cds.String",
+          "length": 4
+        },
+        "ACTIVE_FLAG": {
+          "type": "cds.String",
+          "length": 1
+        },
+        "STATUS_CODE": {
+          "type": "cds.String",
+          "length": 3
+        },
+        "FILE_ID": {
+          "type": "cds.String",
+          "length": 64
+        },
+        "FILE_NAME": {
+          "type": "cds.String",
+          "length": 100
+        },
+        "RECORD_NUMBER": {
+          "type": "cds.Integer"
+        },
+        "BP_CREATION_DATE": {
+          "type": "cds.Timestamp"
+        },
+        "CREATED_BY": {
+          "type": "cds.String",
+          "length": 100
+        },
+        "CREATED_TIMESTAMP": {
+          "type": "cds.Timestamp"
+        },
+        "CHANGED_BY": {
+          "type": "cds.String",
+          "length": 100
+        },
+        "CHANGED_TIMESTAMP": {
+          "type": "cds.Timestamp"
+        }
+      }
+    },
+    "MasterUploadService.FileLogs": {
+      "kind": "entity",
+      "@readonly": true,
+      "projection": {
+        "from": {
+          "ref": [
+            "mobi.db.MOBI_DB_FILELOG"
+          ]
+        }
+      },
+      "elements": {
+        "AUDIT_ID": {
+          "key": true,
+          "type": "cds.String",
+          "length": 36
+        },
+        "FILE_ID": {
+          "type": "cds.String",
+          "length": 64
+        },
+        "FILE_NAME": {
+          "type": "cds.String",
+          "length": 100
+        },
+        "FILE_PATH": {
+          "type": "cds.String",
+          "length": 200
+        },
+        "FILE_SIZE_BYTES": {
+          "type": "cds.Integer"
+        },
+        "FILE_HASH": {
+          "type": "cds.String",
+          "length": 64
+        },
+        "ROW_COUNT_TOTAL": {
+          "type": "cds.Integer"
+        },
+        "ROW_COUNT_VALID": {
+          "type": "cds.Integer"
+        },
+        "ROW_COUNT_ERROR": {
+          "type": "cds.Integer"
+        },
+        "STATUS": {
+          "type": "cds.String",
+          "length": 30
+        },
+        "STATUS_CODE": {
+          "type": "cds.String",
+          "length": 3
+        },
+        "ERROR_DETAIL": {
+          "type": "cds.String",
+          "length": 500
+        },
+        "RECEIVED_AT": {
+          "type": "cds.Timestamp"
+        },
+        "PROCESS_START_AT": {
+          "type": "cds.Timestamp"
+        },
+        "PROCESS_END_AT": {
+          "type": "cds.Timestamp"
+        },
+        "CREATED_BY": {
+          "type": "cds.String",
+          "length": 100
+        },
+        "CREATED_TIMESTAMP": {
+          "type": "cds.Timestamp"
+        },
+        "CHANGED_BY": {
+          "type": "cds.String",
+          "length": 100
+        },
+        "CHANGED_TIMESTAMP": {
+          "type": "cds.Timestamp"
+        }
+      }
+    },
+    "MasterUploadService.getStatus": {
+      "kind": "function",
+      "returns": {
+        "type": "cds.String"
+      }
+    },
+    "MasterUploadService.uploadMasterRecords": {
+      "kind": "action",
+      "@requires": "AdminMasterBP",
+      "params": {
+        "fileName": {
+          "type": "cds.String",
+          "length": 100
+        },
+        "records": {
+          "items": {
+            "elements": {
+              "ID": {
+                "type": "cds.String",
+                "length": 20
+              },
+              "AUDIT_ID": {
+                "type": "cds.String",
+                "length": 36
+              },
+              "MOBI_PORTAL_CODE": {
+                "type": "cds.String",
+                "length": 2
+              },
+              "SAP_COMPANY_CODE": {
+                "type": "cds.String",
+                "length": 4
+              },
+              "TYPE": {
+                "type": "cds.String",
+                "length": 20
+              },
+              "ADDRESS1": {
+                "type": "cds.String",
+                "length": 255
+              },
+              "POSTAL_CODE": {
+                "type": "cds.String",
+                "length": 10
+              },
+              "COUNTRY": {
+                "type": "cds.String",
+                "length": 80
+              },
+              "COUNTRY_CODE": {
+                "type": "cds.String",
+                "length": 2
+              },
+              "BUSINESS_REG_NO_TIN": {
+                "type": "cds.String",
+                "length": 50
+              },
+              "MASTER_NAME": {
+                "type": "cds.String",
+                "length": 40
+              },
+              "EXTERNAL_BP_NUMBER": {
+                "type": "cds.String",
+                "length": 20
+              },
+              "BP_NUMBER": {
+                "type": "cds.String",
+                "length": 10
+              },
+              "GROUPING": {
+                "type": "cds.String",
+                "length": 4
+              },
+              "NAME": {
+                "type": "cds.String",
+                "length": 40
+              },
+              "STREET": {
+                "type": "cds.String",
+                "length": 60
+              },
+              "COUNTRY_REGION": {
+                "type": "cds.String",
+                "length": 10
+              },
+              "BP_TAX_LONG_NUMBER": {
+                "type": "cds.String",
+                "length": 50
+              },
+              "LANGUAGE": {
+                "type": "cds.String",
+                "length": 2
+              },
+              "RECONCILIATION_ACCOUNT": {
+                "type": "cds.String",
+                "length": 10
+              },
+              "CHECK_DUPLICATE_INVOICE_IND": {
+                "type": "cds.String",
+                "length": 1
+              },
+              "PURCHASING_ORGANIZATION": {
+                "type": "cds.String",
+                "length": 4
+              },
+              "GR_BASED_INVOICE_IND": {
+                "type": "cds.String",
+                "length": 1
+              },
+              "BUSINESS_PARTNER_CATEGORY": {
+                "type": "cds.String",
+                "length": 1
+              },
+              "BUSINESS_PARTNER_ROLE": {
+                "type": "cds.String",
+                "length": 20
+              },
+              "SALES_ORGANIZATION": {
+                "type": "cds.String",
+                "length": 4
+              },
+              "ACTIVE_FLAG": {
+                "type": "cds.String",
+                "length": 1
+              },
+              "STATUS_CODE": {
+                "type": "cds.String",
+                "length": 3
+              },
+              "FILE_ID": {
+                "type": "cds.String",
+                "length": 64
+              },
+              "FILE_NAME": {
+                "type": "cds.String",
+                "length": 100
+              },
+              "RECORD_NUMBER": {
+                "type": "cds.String",
+                "length": 10
+              },
+              "BP_CREATION_DATE": {
+                "type": "cds.String",
+                "length": 50
+              },
+              "ROW_NO": {
+                "type": "cds.Integer"
+              }
+            }
+          }
+        }
+      },
+      "returns": {
+        "elements": {
+          "totalRows": {
+            "type": "cds.Integer"
+          },
+          "validCount": {
+            "type": "cds.Integer"
+          },
+          "errorCount": {
+            "type": "cds.Integer"
+          },
+          "inserted": {
+            "type": "cds.Integer"
+          },
+          "message": {
+            "type": "cds.String"
+          },
+          "errors": {
+            "items": {
+              "elements": {
+                "rowNo": {
+                  "type": "cds.Integer"
+                },
+                "id": {
+                  "type": "cds.String",
+                  "length": 20
+                },
+                "errorDetail": {
+                  "type": "cds.String",
+                  "length": 500
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "PayinConsolidationService": {
+      "@source": "srv/payin-consolidation.cds",
+      "kind": "service"
+    },
+    "PayinConsolidationService.LineItems": {
+      "kind": "entity",
+      "@cds.persistence.skip": true,
+      "@restrict": [
+        {
+          "grant": "READ",
+          "to": "Read"
+        },
+        {
+          "grant": "READ",
+          "to": "OperationsTrigger"
+        },
+        {
+          "grant": "UPDATE",
+          "to": "OperationsTrigger"
+        },
+        {
+          "grant": "READ",
+          "to": "PostingCallback"
+        }
+      ],
+      "elements": {
+        "CONSOL_REF_ID": {
+          "key": true,
+          "type": "cds.String",
+          "length": 50
+        },
+        "DOC_REF_ITEM": {
+          "key": true,
+          "type": "cds.Integer"
+        },
+        "SAP_REF_DOCUMENT": {
+          "type": "cds.String",
+          "length": 20
+        },
+        "COMPANY_CODE": {
+          "type": "cds.String",
+          "length": 4
+        },
+        "MOBI_PORTAL_CODE": {
+          "type": "cds.String",
+          "length": 2
+        },
+        "PAYMENT_TYPE": {
+          "type": "cds.String",
+          "length": 20
+        },
+        "PAYMENT_SUB_TYPE": {
+          "type": "cds.String",
+          "length": 30
+        },
+        "MERCHANT_ID": {
+          "type": "cds.String",
+          "length": 20
+        },
+        "SAP_SUPPLIER_NUMBER": {
+          "type": "cds.String",
+          "length": 10
+        },
+        "SAP_CUSTOMER_NUMBER": {
+          "type": "cds.String",
+          "length": 10
+        },
+        "POSTING_DATE": {
+          "type": "cds.Date"
+        },
+        "DOCUMENT_DATE": {
+          "type": "cds.Date"
+        },
+        "BASELINE_DATE": {
+          "type": "cds.Date"
+        },
+        "HOST_NAME": {
+          "type": "cds.String",
+          "length": 15
+        },
+        "CURRENCY": {
+          "type": "cds.String",
+          "length": 3
+        },
+        "HOST_MDR_AMOUNT": {
+          "type": "cds.Decimal",
+          "precision": 18,
+          "scale": 2
+        },
+        "MDR_REVENUE": {
+          "type": "cds.Decimal",
+          "precision": 18,
+          "scale": 2
+        },
+        "AR_PAYIN": {
+          "type": "cds.Decimal",
+          "precision": 18,
+          "scale": 2
+        },
+        "AP_PAYIN": {
+          "type": "cds.Decimal",
+          "precision": 18,
+          "scale": 2
+        },
+        "GL_ACCOUNT": {
+          "type": "cds.String",
+          "length": 10
+        },
+        "DEBIT_CREDIT_INDICATOR": {
+          "type": "cds.String",
+          "length": 1
+        },
+        "COST_CENTER": {
+          "type": "cds.String",
+          "length": 10
+        },
+        "PROFIT_CENTER": {
+          "type": "cds.String",
+          "length": 10
+        },
+        "DOCUMENT_TYPE": {
+          "type": "cds.String",
+          "length": 2
+        },
+        "STATUS_CODE": {
+          "type": "cds.String",
+          "length": 3
+        },
+        "CONSOL_STATUS": {
+          "type": "cds.String",
+          "length": 3
+        },
+        "POST_DATE": {
+          "type": "cds.Timestamp"
+        },
+        "HTTP_STATUS": {
+          "type": "cds.Integer"
+        },
+        "RETRY_COUNT": {
+          "type": "cds.Integer"
+        },
+        "CREATED_BY": {
+          "type": "cds.String",
+          "length": 50
+        },
+        "CREATED_TIMESTAMP": {
+          "type": "cds.Timestamp"
+        },
+        "CHANGED_BY": {
+          "type": "cds.String",
+          "length": 50
+        },
+        "CHANGED_TIMESTAMP": {
+          "type": "cds.Timestamp"
+        }
+      }
+    },
+    "PayinConsolidationService.PayinConsolidationRunResult": {
+      "kind": "type",
+      "elements": {
+        "scenario": {
+          "type": "cds.String",
+          "length": 40
+        },
+        "dryRun": {
+          "type": "cds.Boolean"
+        },
+        "inputTransactions": {
+          "type": "cds.Integer"
+        },
+        "skippedTransactions": {
+          "type": "cds.Integer"
+        },
+        "glAccountMissing": {
+          "type": "cds.Integer"
+        },
+        "bpMasterMissing": {
+          "type": "cds.Integer"
+        },
+        "errorRecordsUpdated": {
+          "type": "cds.Integer"
+        },
+        "headersCreated": {
+          "type": "cds.Integer"
+        },
+        "lineItemsCreated": {
+          "type": "cds.Integer"
+        },
+        "transactionsUpdated": {
+          "type": "cds.Integer"
+        },
+        "consolRefIds": {
+          "type": "cds.String",
+          "length": 5000
+        },
+        "consolidationErrorFile": {
+          "type": "cds.String",
+          "length": 200
+        },
+        "message": {
+          "type": "cds.String",
+          "length": 500
+        }
+      }
+    },
+    "PayinConsolidationService.runPayinConsolidation": {
+      "kind": "action",
+      "params": {
+        "companyCode": {
+          "type": "cds.String",
+          "length": 4
+        },
+        "postingDate": {
+          "type": "cds.Date"
+        },
+        "documentDate": {
+          "type": "cds.Date"
+        },
+        "baselineDate": {
+          "type": "cds.Date"
+        },
+        "dryRun": {
+          "type": "cds.Boolean"
+        }
+      },
+      "returns": {
+        "type": "PayinConsolidationService.PayinConsolidationRunResult"
+      }
+    },
+    "PayinConsolidationService.updateBatchPostingResults": {
+      "kind": "action",
+      "@requires": "PostingCallback",
+      "params": {
+        "items": {
+          "items": {
+            "elements": {
+              "consolRefId": {
+                "type": "cds.String",
+                "length": 50
+              },
+              "sapRefDocument": {
+                "type": "cds.String",
+                "length": 20
+              },
+              "statusCode": {
+                "type": "cds.String",
+                "length": 3
+              },
+              "httpStatus": {
+                "type": "cds.Integer"
+              },
+              "errorDetail": {
+                "type": "cds.String",
+                "length": 255
+              }
+            }
+          }
+        }
+      },
+      "returns": {
+        "items": {
+          "elements": {
+            "consolRefId": {
+              "type": "cds.String",
+              "length": 50
+            },
+            "sapRefDocument": {
+              "type": "cds.String",
+              "length": 20
+            },
+            "statusCode": {
+              "type": "cds.String",
+              "length": 3
+            },
+            "httpStatus": {
+              "type": "cds.Integer"
+            },
+            "errorDetail": {
+              "type": "cds.String",
+              "length": 500
+            },
+            "message": {
+              "type": "cds.String",
+              "length": 500
+            }
+          }
+        }
+      }
+    },
+    "PayoutConsolidationService": {
+      "@source": "srv/payout-consolidation.cds",
+      "kind": "service"
+    },
+    "PayoutConsolidationService.LineItems": {
+      "kind": "entity",
+      "@cds.persistence.skip": true,
+      "@restrict": [
+        {
+          "grant": "READ",
+          "to": "Read"
+        },
+        {
+          "grant": "READ",
+          "to": "OperationsTrigger"
+        },
+        {
+          "grant": "UPDATE",
+          "to": "OperationsTrigger"
+        },
+        {
+          "grant": "READ",
+          "to": "PostingCallback"
+        }
+      ],
+      "elements": {
+        "CONSOL_REF_ID": {
+          "key": true,
+          "type": "cds.String",
+          "length": 50
+        },
+        "DOC_REF_ITEM": {
+          "key": true,
+          "type": "cds.Integer"
+        },
+        "SAP_REF_DOCUMENT": {
+          "type": "cds.String",
+          "length": 20
+        },
+        "COMPANY_CODE": {
+          "type": "cds.String",
+          "length": 4
+        },
+        "MOBI_PORTAL_CODE": {
+          "type": "cds.String",
+          "length": 2
+        },
+        "PAYMENT_TYPE": {
+          "type": "cds.String",
+          "length": 20
+        },
+        "PAYMENT_SUB_TYPE": {
+          "type": "cds.String",
+          "length": 30
+        },
+        "MERCHANT_ID": {
+          "type": "cds.String",
+          "length": 20
+        },
+        "SAP_SUPPLIER_NUMBER": {
+          "type": "cds.String",
+          "length": 10
+        },
+        "SAP_CUSTOMER_NUMBER": {
+          "type": "cds.String",
+          "length": 10
+        },
+        "POSTING_DATE": {
+          "type": "cds.Date"
+        },
+        "DOCUMENT_DATE": {
+          "type": "cds.Date"
+        },
+        "BASELINE_DATE": {
+          "type": "cds.Date"
+        },
+        "HOST_NAME": {
+          "type": "cds.String",
+          "length": 15
+        },
+        "CURRENCY": {
+          "type": "cds.String",
+          "length": 3
+        },
+        "HOST_MDR_AMOUNT": {
+          "type": "cds.Decimal",
+          "precision": 18,
+          "scale": 2
+        },
+        "HOST_FEE_PAYABLE": {
+          "type": "cds.Decimal",
+          "precision": 18,
+          "scale": 2
+        },
+        "MDR_REVENUE": {
+          "type": "cds.Decimal",
+          "precision": 18,
+          "scale": 2
+        },
+        "AP_PAYOUT": {
+          "type": "cds.Decimal",
+          "precision": 18,
+          "scale": 2
+        },
+        "TRANSACTION_AMOUNT": {
+          "type": "cds.Decimal",
+          "precision": 18,
+          "scale": 2
+        },
+        "GL_ACCOUNT": {
+          "type": "cds.String",
+          "length": 10
+        },
+        "DEBIT_CREDIT_INDICATOR": {
+          "type": "cds.String",
+          "length": 1
+        },
+        "COST_CENTER": {
+          "type": "cds.String",
+          "length": 10
+        },
+        "PROFIT_CENTER": {
+          "type": "cds.String",
+          "length": 10
+        },
+        "DOCUMENT_TYPE": {
+          "type": "cds.String",
+          "length": 2
+        },
+        "STATUS_CODE": {
+          "type": "cds.String",
+          "length": 3
+        },
+        "CONSOL_STATUS": {
+          "type": "cds.String",
+          "length": 3
+        },
+        "POST_DATE": {
+          "type": "cds.Timestamp"
+        },
+        "HTTP_STATUS": {
+          "type": "cds.Integer"
+        },
+        "RETRY_COUNT": {
+          "type": "cds.Integer"
+        },
+        "CREATED_BY": {
+          "type": "cds.String",
+          "length": 50
+        },
+        "CREATED_TIMESTAMP": {
+          "type": "cds.Timestamp"
+        },
+        "CHANGED_BY": {
+          "type": "cds.String",
+          "length": 50
+        },
+        "CHANGED_TIMESTAMP": {
+          "type": "cds.Timestamp"
+        }
+      }
+    },
+    "PayoutConsolidationService.PayoutConsolidationRunResult": {
+      "kind": "type",
+      "elements": {
+        "scenario": {
+          "type": "cds.String",
+          "length": 40
+        },
+        "dryRun": {
+          "type": "cds.Boolean"
+        },
+        "inputTransactions": {
+          "type": "cds.Integer"
+        },
+        "skippedTransactions": {
+          "type": "cds.Integer"
+        },
+        "glAccountMissing": {
+          "type": "cds.Integer"
+        },
+        "bpMasterMissing": {
+          "type": "cds.Integer"
+        },
+        "errorRecordsUpdated": {
+          "type": "cds.Integer"
+        },
+        "headersCreated": {
+          "type": "cds.Integer"
+        },
+        "lineItemsCreated": {
+          "type": "cds.Integer"
+        },
+        "transactionsUpdated": {
+          "type": "cds.Integer"
+        },
+        "consolRefIds": {
+          "type": "cds.String",
+          "length": 5000
+        },
+        "consolidationErrorFile": {
+          "type": "cds.String",
+          "length": 200
+        },
+        "message": {
+          "type": "cds.String",
+          "length": 500
+        }
+      }
+    },
+    "PayoutConsolidationService.runPayoutConsolidation": {
+      "kind": "action",
+      "params": {
+        "companyCode": {
+          "type": "cds.String",
+          "length": 4
+        },
+        "postingDate": {
+          "type": "cds.Date"
+        },
+        "documentDate": {
+          "type": "cds.Date"
+        },
+        "baselineDate": {
+          "type": "cds.Date"
+        },
+        "dryRun": {
+          "type": "cds.Boolean"
+        }
+      },
+      "returns": {
+        "type": "PayoutConsolidationService.PayoutConsolidationRunResult"
+      }
+    },
+    "PayoutConsolidationService.updateBatchPostingResults": {
+      "kind": "action",
+      "@requires": "PostingCallback",
+      "params": {
+        "items": {
+          "items": {
+            "elements": {
+              "consolRefId": {
+                "type": "cds.String",
+                "length": 50
+              },
+              "sapRefDocument": {
+                "type": "cds.String",
+                "length": 20
+              },
+              "statusCode": {
+                "type": "cds.String",
+                "length": 3
+              },
+              "httpStatus": {
+                "type": "cds.Integer"
+              },
+              "errorDetail": {
+                "type": "cds.String",
+                "length": 255
+              }
+            }
+          }
+        }
+      },
+      "returns": {
+        "items": {
+          "elements": {
+            "consolRefId": {
+              "type": "cds.String",
+              "length": 50
+            },
+            "sapRefDocument": {
+              "type": "cds.String",
+              "length": 20
+            },
+            "statusCode": {
+              "type": "cds.String",
+              "length": 3
+            },
+            "httpStatus": {
+              "type": "cds.Integer"
+            },
+            "errorDetail": {
+              "type": "cds.String",
+              "length": 500
+            },
+            "message": {
+              "type": "cds.String",
+              "length": 500
+            }
+          }
+        }
+      }
+    },
+    "PoMailNotificationService": {
+      "@source": "srv/po-mail-notification.cds",
+      "kind": "service",
+      "@path": "po-mail-notification"
+    },
+    "PoMailNotificationService.PoMailAudit": {
+      "kind": "entity",
+      "@readonly": true,
+      "@restrict": [
+        {
+          "grant": "READ",
+          "to": "Read"
+        },
+        {
+          "grant": "READ",
+          "to": "OperationsTrigger"
+        },
+        {
+          "grant": "READ",
+          "to": "Jobs"
+        }
+      ],
+      "projection": {
+        "from": {
+          "ref": [
+            "mobi.db.MOBI_DB_AUDIT"
+          ]
+        }
+      },
+      "elements": {
+        "AUDIT_ID": {
+          "key": true,
+          "type": "cds.UUID"
+        },
+        "AUDIT_LINE_ITEM": {
+          "key": true,
+          "type": "cds.Integer"
+        },
+        "PROCESS_NAME": {
+          "type": "cds.String",
+          "length": 50
+        },
+        "PROCESS_TYPE": {
+          "type": "cds.String",
+          "length": 20
+        },
+        "MESSAGE_TYPE": {
+          "type": "cds.String",
+          "length": 1
+        },
+        "STATUS_MESSAGE": {
+          "type": "cds.String",
+          "length": 500
+        },
+        "CREATED_BY": {
+          "type": "cds.String",
+          "length": 100
+        },
+        "CREATED_TIMESTAMP": {
+          "type": "cds.Timestamp"
+        }
+      }
+    },
+    "PoMailNotificationService.PoMailEntry": {
+      "kind": "type",
+      "elements": {
+        "poNumber": {
+          "type": "cds.String",
+          "length": 20
+        },
+        "companyCode": {
+          "type": "cds.String",
+          "length": 4
+        },
+        "documentType": {
+          "type": "cds.String",
+          "length": 10
+        },
+        "supplierName": {
+          "type": "cds.String",
+          "length": 200
+        },
+        "currency": {
+          "type": "cds.String",
+          "length": 5
+        },
+        "netPoValue": {
+          "type": "cds.String",
+          "length": 40
+        },
+        "ruleId": {
+          "type": "cds.String",
+          "length": 20
+        },
+        "approvalLevel": {
+          "type": "cds.Integer"
+        },
+        "recipients": {
+          "type": "cds.String",
+          "length": 1000
+        },
+        "status": {
+          "type": "cds.String",
+          "length": 20
+        },
+        "messageId": {
+          "type": "cds.String",
+          "length": 200
+        },
+        "error": {
+          "type": "cds.String",
+          "length": 500
+        }
+      }
+    },
+    "PoMailNotificationService.PoMailRunResult": {
+      "kind": "type",
+      "elements": {
+        "runId": {
+          "type": "cds.String",
+          "length": 36
+        },
+        "read": {
+          "type": "cds.Integer"
+        },
+        "new": {
+          "type": "cds.Integer"
+        },
+        "mailed": {
+          "type": "cds.Integer"
+        },
+        "dryRunPrepared": {
+          "type": "cds.Integer"
+        },
+        "skippedAlreadySent": {
+          "type": "cds.Integer"
+        },
+        "skippedNoApprover": {
+          "type": "cds.Integer"
+        },
+        "skippedAutoApprove": {
+          "type": "cds.Integer"
+        },
+        "failed": {
+          "type": "cds.Integer"
+        },
+        "dryRun": {
+          "type": "cds.Boolean"
+        },
+        "degraded": {
+          "type": "cds.Boolean"
+        },
+        "rangeFrom": {
+          "type": "cds.String",
+          "length": 40
+        },
+        "rangeTo": {
+          "type": "cds.String",
+          "length": 40
+        },
+        "routingRules": {
+          "type": "cds.Integer"
+        },
+        "purchaseOrders": {
+          "items": {
+            "type": "PoMailNotificationService.PoMailEntry"
+          }
+        },
+        "message": {
+          "type": "cds.String",
+          "length": 500
+        }
+      }
+    },
+    "PoMailNotificationService.PoRoutingRule": {
+      "kind": "type",
+      "elements": {
+        "ruleId": {
+          "type": "cds.String",
+          "length": 20
+        },
+        "ruleKey": {
+          "type": "cds.String",
+          "length": 60
+        },
+        "companyCodes": {
+          "type": "cds.String",
+          "length": 200
+        },
+        "documentTypes": {
+          "type": "cds.String",
+          "length": 200
+        },
+        "action": {
+          "type": "cds.String",
+          "length": 30
+        },
+        "levels": {
+          "type": "cds.String",
+          "length": 40
+        }
+      }
+    },
+    "PoMailNotificationService.PoRoutingInfo": {
+      "kind": "type",
+      "elements": {
+        "mailDestination": {
+          "type": "cds.String",
+          "length": 200
+        },
+        "smtpHost": {
+          "type": "cds.String",
+          "length": 200
+        },
+        "smtpPort": {
+          "type": "cds.Integer"
+        },
+        "smtpUser": {
+          "type": "cds.String",
+          "length": 200
+        },
+        "mailFrom": {
+          "type": "cds.String",
+          "length": 200
+        },
+        "schemaVersion": {
+          "type": "cds.String",
+          "length": 10
+        },
+        "onAmbiguousMatch": {
+          "type": "cds.String",
+          "length": 20
+        },
+        "rules": {
+          "items": {
+            "type": "PoMailNotificationService.PoRoutingRule"
+          }
+        },
+        "parseErrors": {
+          "type": "cds.String",
+          "length": 1000
+        },
+        "logMode": {
+          "type": "cds.String",
+          "length": 20
+        },
+        "logEntity": {
+          "type": "cds.String",
+          "length": 100
+        },
+        "lastRunWatermark": {
+          "type": "cds.String",
+          "length": 40
+        },
+        "generatedOn": {
+          "type": "cds.String",
+          "length": 60
+        },
+        "defaultLookbackFrom": {
+          "type": "cds.String",
+          "length": 40
+        },
+        "autoRun": {
+          "type": "cds.String",
+          "length": 300
+        }
+      }
+    },
+    "PoMailNotificationService.triggerPoMailNotification": {
+      "kind": "action",
+      "params": {
+        "purchaseOrder": {
+          "type": "cds.String",
+          "length": 20
+        },
+        "companyCode": {
+          "type": "cds.String",
+          "length": 4
+        },
+        "documentType": {
+          "type": "cds.String",
+          "length": 10
+        },
+        "lookbackDays": {
+          "type": "cds.Integer"
+        },
+        "fromDate": {
+          "type": "cds.Timestamp"
+        },
+        "toDate": {
+          "type": "cds.Timestamp"
+        },
+        "dryRun": {
+          "type": "cds.Boolean"
+        },
+        "force": {
+          "type": "cds.Boolean"
+        }
+      },
+      "returns": {
+        "type": "PoMailNotificationService.PoMailRunResult"
+      }
+    },
+    "PoMailNotificationService.pollS4WorkflowProgress": {
+      "kind": "action",
+      "returns": {
+        "type": "PoMailNotificationService.PoMailRunResult"
+      }
+    },
+    "PoMailNotificationService.sendPoCreationMail": {
+      "kind": "action",
+      "params": {
+        "purchaseOrder": {
+          "type": "cds.LargeString"
+        },
+        "items": {
+          "type": "cds.LargeString"
+        },
+        "companyCode": {
+          "type": "cds.String",
+          "length": 4
+        },
+        "documentType": {
+          "type": "cds.String",
+          "length": 10
+        },
+        "dryRun": {
+          "type": "cds.Boolean"
+        }
+      },
+      "returns": {
+        "type": "PoMailNotificationService.PoMailRunResult"
+      }
+    },
+    "PoMailNotificationService.PoDecisionResult": {
+      "kind": "type",
+      "elements": {
+        "status": {
+          "type": "cds.String",
+          "length": 30
+        },
+        "poNumber": {
+          "type": "cds.String",
+          "length": 20
+        },
+        "companyCode": {
+          "type": "cds.String",
+          "length": 4
+        },
+        "level": {
+          "type": "cds.Integer"
+        },
+        "action": {
+          "type": "cds.String",
+          "length": 10
+        },
+        "nextLevel": {
+          "type": "cds.Integer"
+        },
+        "mailedTo": {
+          "type": "cds.String",
+          "length": 1000
+        },
+        "decidedBy": {
+          "type": "cds.String",
+          "length": 200
+        },
+        "remarks": {
+          "type": "cds.String",
+          "length": 1000
+        },
+        "message": {
+          "type": "cds.String",
+          "length": 500
+        }
+      }
+    },
+    "PoMailNotificationService.confirmPoApprovalDecision": {
+      "kind": "action",
+      "params": {
+        "token": {
+          "type": "cds.LargeString"
+        },
+        "remarks": {
+          "type": "cds.String",
+          "length": 1000
+        }
+      },
+      "returns": {
+        "type": "PoMailNotificationService.PoDecisionResult"
+      }
+    },
+    "PoMailNotificationService.getPoApprovalRouting": {
+      "kind": "action",
+      "returns": {
+        "type": "PoMailNotificationService.PoRoutingInfo"
+      }
+    },
+    "IngestiontxnService": {
+      "@source": "srv/txn-ingestion.cds",
+      "kind": "service"
+    },
+    "IngestiontxnService.Audit": {
+      "kind": "entity",
+      "projection": {
+        "from": {
+          "ref": [
+            "mobi.db.MOBI_DB_AUDIT"
+          ]
+        }
+      },
+      "elements": {
+        "AUDIT_ID": {
+          "key": true,
+          "type": "cds.UUID"
+        },
+        "AUDIT_LINE_ITEM": {
+          "key": true,
+          "type": "cds.Integer"
+        },
+        "PROCESS_NAME": {
+          "type": "cds.String",
+          "length": 50
+        },
+        "PROCESS_TYPE": {
+          "type": "cds.String",
+          "length": 20
+        },
+        "MESSAGE_TYPE": {
+          "type": "cds.String",
+          "length": 1
+        },
+        "STATUS_MESSAGE": {
+          "type": "cds.String",
+          "length": 500
+        },
+        "CREATED_BY": {
+          "type": "cds.String",
+          "length": 100
+        },
+        "CREATED_TIMESTAMP": {
+          "type": "cds.Timestamp"
+        }
+      }
+    },
+    "IngestiontxnService.FileLogs": {
+      "kind": "entity",
+      "projection": {
+        "from": {
+          "ref": [
+            "mobi.db.MOBI_DB_FILELOG"
+          ]
+        }
+      },
+      "elements": {
+        "AUDIT_ID": {
+          "key": true,
+          "type": "cds.String",
+          "length": 36
+        },
+        "FILE_ID": {
+          "type": "cds.String",
+          "length": 64
+        },
+        "FILE_NAME": {
+          "type": "cds.String",
+          "length": 100
+        },
+        "FILE_PATH": {
+          "type": "cds.String",
+          "length": 200
+        },
+        "FILE_SIZE_BYTES": {
+          "type": "cds.Integer"
+        },
+        "FILE_HASH": {
+          "type": "cds.String",
+          "length": 64
+        },
+        "ROW_COUNT_TOTAL": {
+          "type": "cds.Integer"
+        },
+        "ROW_COUNT_VALID": {
+          "type": "cds.Integer"
+        },
+        "ROW_COUNT_ERROR": {
+          "type": "cds.Integer"
+        },
+        "STATUS": {
+          "type": "cds.String",
+          "length": 30
+        },
+        "STATUS_CODE": {
+          "type": "cds.String",
+          "length": 3
+        },
+        "ERROR_DETAIL": {
+          "type": "cds.String",
+          "length": 500
+        },
+        "RECEIVED_AT": {
+          "type": "cds.Timestamp"
+        },
+        "PROCESS_START_AT": {
+          "type": "cds.Timestamp"
+        },
+        "PROCESS_END_AT": {
+          "type": "cds.Timestamp"
+        },
+        "CREATED_BY": {
+          "type": "cds.String",
+          "length": 100
+        },
+        "CREATED_TIMESTAMP": {
+          "type": "cds.Timestamp"
+        },
+        "CHANGED_BY": {
+          "type": "cds.String",
+          "length": 100
+        },
+        "CHANGED_TIMESTAMP": {
+          "type": "cds.Timestamp"
+        }
+      }
+    },
+    "IngestiontxnService.FileBatches": {
+      "kind": "entity",
+      "projection": {
+        "from": {
+          "ref": [
+            "mobi.db.MOBI_DB_FILEBATCH"
+          ]
+        }
+      },
+      "elements": {
+        "AUDIT_ID": {
+          "key": true,
+          "type": "cds.String",
+          "length": 36
+        },
+        "BATCH_NO": {
+          "key": true,
+          "type": "cds.Integer"
+        },
+        "FILE_NAME": {
+          "type": "cds.String",
+          "length": 100
+        },
+        "START_INDEX": {
+          "type": "cds.Integer"
+        },
+        "END_INDEX": {
+          "type": "cds.Integer"
+        },
+        "STATUS": {
+          "type": "cds.String",
+          "length": 30
+        },
+        "STATUS_CODE": {
+          "type": "cds.String",
+          "length": 3
+        },
+        "TOTAL_RECORDS": {
+          "type": "cds.Integer"
+        },
+        "SUCCESS_COUNT": {
+          "type": "cds.Integer"
+        },
+        "ERROR_COUNT": {
+          "type": "cds.Integer"
+        },
+        "START_TIME": {
+          "type": "cds.Timestamp"
+        },
+        "END_TIME": {
+          "type": "cds.Timestamp"
+        },
+        "ERROR_DETAIL": {
+          "type": "cds.String",
+          "length": 255
+        }
+      }
+    },
+    "IngestiontxnService.getStatus": {
+      "kind": "function",
+      "returns": {
+        "type": "cds.String"
+      }
+    },
+    "IngestiontxnService.triggerTransactionIngestion": {
+      "kind": "action",
+      "returns": {
+        "elements": {
+          "filesProcessed": {
+            "type": "cds.Integer"
+          },
+          "message": {
+            "type": "cds.String"
+          },
+          "logs": {
+            "items": {
+              "type": "cds.String"
+            }
+          }
+        }
+      }
+    },
+    "WithdrawConsolidationService": {
+      "@source": "srv/withdraw-consolidation.cds",
+      "kind": "service"
+    },
+    "WithdrawConsolidationService.LineItems": {
+      "kind": "entity",
+      "elements": {
+        "CONSOL_REF_ID": {
+          "key": true,
+          "type": "cds.String",
+          "length": 50
+        },
+        "DOC_REF_ITEM": {
+          "key": true,
+          "type": "cds.Integer"
+        },
+        "SAP_REF_DOCUMENT": {
+          "type": "cds.String",
+          "length": 20
+        },
+        "COMPANY_CODE": {
+          "type": "cds.String",
+          "length": 4
+        },
+        "MOBI_PORTAL_CODE": {
+          "type": "cds.String",
+          "length": 2
+        },
+        "PAYMENT_TYPE": {
+          "type": "cds.String",
+          "length": 20
+        },
+        "PAYMENT_SUB_TYPE": {
+          "type": "cds.String",
+          "length": 50
+        },
+        "HOST_REFERENCE_ID": {
+          "type": "cds.String",
+          "length": 100
+        },
+        "MERCHANT_REFERENCE_ID": {
+          "type": "cds.String",
+          "length": 100
+        },
+        "MERCHANT_ID": {
+          "type": "cds.String",
+          "length": 20
+        },
+        "SAP_SUPPLIER_NUMBER": {
+          "type": "cds.String",
+          "length": 10
+        },
+        "SAP_CUSTOMER_NUMBER": {
+          "type": "cds.String",
+          "length": 10
+        },
+        "POSTING_DATE": {
+          "type": "cds.Date"
+        },
+        "DOCUMENT_DATE": {
+          "type": "cds.Date"
+        },
+        "BASELINE_DATE": {
+          "type": "cds.Date"
+        },
+        "HOST_NAME": {
+          "type": "cds.String",
+          "length": 15
+        },
+        "CURRENCY": {
+          "type": "cds.String",
+          "length": 3
+        },
+        "TRANSACTION_AMOUNT": {
+          "type": "cds.Decimal",
+          "precision": 18,
+          "scale": 2
+        },
+        "GL_ACCOUNT": {
+          "type": "cds.String",
+          "length": 10
+        },
+        "DEBIT_CREDIT_INDICATOR": {
+          "type": "cds.String",
+          "length": 1
+        },
+        "COST_CENTER": {
+          "type": "cds.String",
+          "length": 10
+        },
+        "PROFIT_CENTER": {
+          "type": "cds.String",
+          "length": 10
+        },
+        "DOCUMENT_TYPE": {
+          "type": "cds.String",
+          "length": 2
+        },
+        "STATUS_CODE": {
+          "type": "cds.String",
+          "length": 3
+        },
+        "CONSOL_STATUS": {
+          "type": "cds.String",
+          "length": 3
+        },
+        "POST_DATE": {
+          "type": "cds.Timestamp"
+        },
+        "HTTP_STATUS": {
+          "type": "cds.Integer"
+        },
+        "RETRY_COUNT": {
+          "type": "cds.Integer"
+        },
+        "CREATED_BY": {
+          "type": "cds.String",
+          "length": 50
+        },
+        "CREATED_TIMESTAMP": {
+          "type": "cds.Timestamp"
+        },
+        "CHANGED_BY": {
+          "type": "cds.String",
+          "length": 50
+        },
+        "CHANGED_TIMESTAMP": {
+          "type": "cds.Timestamp"
+        }
+      }
+    },
+    "WithdrawConsolidationService.Headers": {
+      "kind": "entity",
+      "projection": {
+        "from": {
+          "ref": [
+            "mobi.db.MOBI_DB_CONSOLIDATIONHEADER"
+          ]
+        },
+        "where": [
+          {
+            "ref": [
+              "PAYMENT_TYPE"
+            ]
+          },
+          "=",
+          {
+            "val": "WITHDRAW"
+          }
+        ]
+      },
+      "elements": {
+        "CONSOL_REF_ID": {
+          "key": true,
+          "type": "cds.String",
+          "length": 50
+        },
+        "AUDIT_ID": {
+          "type": "cds.String",
+          "length": 36
+        },
+        "HOST_REFERENCE_ID": {
+          "type": "cds.String",
+          "length": 100
+        },
+        "MERCHANT_REFERENCE_ID": {
+          "type": "cds.String",
+          "length": 100
+        },
+        "SAP_REF_DOCUMENT": {
+          "type": "cds.String",
+          "length": 20
+        },
+        "COMPANY_CODE": {
+          "type": "cds.String",
+          "length": 4
+        },
+        "MOBI_PORTAL_CODE": {
+          "type": "cds.String",
+          "length": 2
+        },
+        "PAYMENT_TYPE": {
+          "type": "cds.String",
+          "length": 20
+        },
+        "PAYMENT_SUB_TYPE": {
+          "type": "cds.String",
+          "length": 50
+        },
+        "DOCUMENT_TYPE": {
+          "type": "cds.String",
+          "length": 2
+        },
+        "POSTING_DATE": {
+          "type": "cds.Date"
+        },
+        "DOCUMENT_DATE": {
+          "type": "cds.Date"
+        },
+        "BASELINE_DATE": {
+          "type": "cds.Date"
+        },
+        "TOTAL_DEBIT_AMOUNT": {
+          "type": "cds.Decimal",
+          "precision": 18,
+          "scale": 2
+        },
+        "TOTAL_CREDIT_AMOUNT": {
+          "type": "cds.Decimal",
+          "precision": 18,
+          "scale": 2
+        },
+        "CURRENCY": {
+          "type": "cds.String",
+          "length": 3
+        },
+        "POST_DATE": {
+          "type": "cds.Timestamp"
+        },
+        "HTTP_STATUS": {
+          "type": "cds.Integer"
+        },
+        "STATUS_CODE": {
+          "type": "cds.String",
+          "length": 3
+        },
+        "RETRY_COUNT": {
+          "type": "cds.Integer"
+        },
+        "CREATED_BY": {
+          "type": "cds.String",
+          "length": 100
+        },
+        "CREATED_TIMESTAMP": {
+          "type": "cds.Timestamp"
+        },
+        "CHANGED_BY": {
+          "type": "cds.String",
+          "length": 100
+        },
+        "CHANGED_TIMESTAMP": {
+          "type": "cds.Timestamp"
+        },
+        "items": {
+          "type": "cds.Association",
+          "cardinality": {
+            "max": "*"
+          },
+          "target": "mobi.db.MOBI_DB_CONSOLIDATIONLINEITEM",
+          "on": [
+            {
+              "ref": [
+                "items",
+                "CONSOL_REF_ID"
+              ]
+            },
+            "=",
+            {
+              "ref": [
+                "CONSOL_REF_ID"
+              ]
+            }
+          ]
+        }
+      }
+    },
+    "WithdrawConsolidationService.WithdrawConsolidationRunResult": {
+      "kind": "type",
+      "elements": {
+        "scenario": {
+          "type": "cds.String",
+          "length": 40
+        },
+        "dryRun": {
+          "type": "cds.Boolean"
+        },
+        "inputTransactions": {
+          "type": "cds.Integer"
+        },
+        "skippedTransactions": {
+          "type": "cds.Integer"
+        },
+        "glAccountMissing": {
+          "type": "cds.Integer"
+        },
+        "bpMasterMissing": {
+          "type": "cds.Integer"
+        },
+        "errorRecordsUpdated": {
+          "type": "cds.Integer"
+        },
+        "headersCreated": {
+          "type": "cds.Integer"
+        },
+        "lineItemsCreated": {
+          "type": "cds.Integer"
+        },
+        "transactionsUpdated": {
+          "type": "cds.Integer"
+        },
+        "consolRefIds": {
+          "type": "cds.String",
+          "length": 5000
+        },
+        "consolidationErrorFile": {
+          "type": "cds.String",
+          "length": 200
+        },
+        "message": {
+          "type": "cds.String",
+          "length": 500
+        }
+      }
+    },
+    "WithdrawConsolidationService.runWithdrawConsolidation": {
+      "kind": "action",
+      "params": {
+        "companyCode": {
+          "type": "cds.String",
+          "length": 4
+        },
+        "postingDate": {
+          "type": "cds.Date"
+        },
+        "documentDate": {
+          "type": "cds.Date"
+        },
+        "baselineDate": {
+          "type": "cds.Date"
+        },
+        "dryRun": {
+          "type": "cds.Boolean"
+        }
+      },
+      "returns": {
+        "type": "WithdrawConsolidationService.WithdrawConsolidationRunResult"
+      }
+    },
+    "WithdrawConsolidationService.updateBatchPostingResults": {
+      "kind": "action",
+      "params": {
+        "items": {
+          "items": {
+            "elements": {
+              "consolRefId": {
+                "type": "cds.String",
+                "length": 50
+              },
+              "sapRefDocument": {
+                "type": "cds.String",
+                "length": 20
+              },
+              "statusCode": {
+                "type": "cds.String",
+                "length": 3
+              },
+              "httpStatus": {
+                "type": "cds.Integer"
+              },
+              "errorDetail": {
+                "type": "cds.String",
+                "length": 255
+              }
+            }
+          }
+        }
+      },
+      "returns": {
+        "items": {
+          "elements": {
+            "consolRefId": {
+              "type": "cds.String",
+              "length": 50
+            },
+            "sapRefDocument": {
+              "type": "cds.String",
+              "length": 20
+            },
+            "statusCode": {
+              "type": "cds.String",
+              "length": 3
+            },
+            "httpStatus": {
+              "type": "cds.Integer"
+            },
+            "errorDetail": {
+              "type": "cds.String",
+              "length": 500
+            },
+            "message": {
+              "type": "cds.String",
+              "length": 500
+            }
+          }
+        }
+      }
+    },
+    "cds.outbox.Messages": {
+      "kind": "entity",
+      "elements": {
+        "ID": {
+          "key": true,
+          "type": "cds.UUID"
+        },
+        "timestamp": {
+          "type": "cds.Timestamp"
+        },
+        "target": {
+          "type": "cds.String"
+        },
+        "msg": {
+          "type": "cds.LargeString"
+        },
+        "attempts": {
+          "type": "cds.Integer",
+          "default": {
+            "val": 0
+          }
+        },
+        "partition": {
+          "type": "cds.Integer",
+          "default": {
+            "val": 0
+          }
+        },
+        "lastError": {
+          "type": "cds.LargeString"
+        },
+        "lastAttemptTimestamp": {
+          "type": "cds.Timestamp"
+        },
+        "status": {
+          "type": "cds.String",
+          "length": 23
+        },
+        "task": {
+          "type": "cds.String",
+          "length": 255
+        },
+        "appid": {
+          "type": "cds.String",
+          "length": 255
+        }
+      }
+    }
+  },
+  "meta": {
+    "creator": "CDS Compiler v6.9.3",
+    "compilerVersion": "6.9.3",
+    "compilerCsnFlavor": "inferred",
+    "flavor": "inferred"
+  },
+  "$version": "2.0"
+}

@@ -1,0 +1,107 @@
+<?xml version="1.0" encoding="utf-8"?>
+<edmx:Edmx Version="4.0" xmlns:edmx="http://docs.oasis-open.org/odata/ns/edmx">
+  <edmx:Reference Uri="https://sap.github.io/odata-vocabularies/vocabularies/Common.xml">
+    <edmx:Include Alias="Common" Namespace="com.sap.vocabularies.Common.v1"/>
+  </edmx:Reference>
+  <edmx:Reference Uri="https://oasis-tcs.github.io/odata-vocabularies/vocabularies/Org.OData.Core.V1.xml">
+    <edmx:Include Alias="Core" Namespace="Org.OData.Core.V1"/>
+  </edmx:Reference>
+  <edmx:DataServices>
+    <Schema Namespace="PayinConsolidationService" xmlns="http://docs.oasis-open.org/odata/ns/edm">
+      <Annotation Term="Core.Links">
+        <Collection>
+          <Record>
+            <PropertyValue Property="rel" String="author"/>
+            <PropertyValue Property="href" String="https://cap.cloud.sap"/>
+          </Record>
+        </Collection>
+      </Annotation>
+      <EntityContainer Name="EntityContainer">
+        <EntitySet Name="LineItems" EntityType="PayinConsolidationService.LineItems"/>
+        <ActionImport Name="runPayinConsolidation" Action="PayinConsolidationService.runPayinConsolidation"/>
+        <ActionImport Name="updateBatchPostingResults" Action="PayinConsolidationService.updateBatchPostingResults"/>
+      </EntityContainer>
+      <EntityType Name="LineItems">
+        <Key>
+          <PropertyRef Name="CONSOL_REF_ID"/>
+          <PropertyRef Name="DOC_REF_ITEM"/>
+        </Key>
+        <Property Name="CONSOL_REF_ID" Type="Edm.String" MaxLength="50" Nullable="false"/>
+        <Property Name="DOC_REF_ITEM" Type="Edm.Int32" Nullable="false"/>
+        <Property Name="SAP_REF_DOCUMENT" Type="Edm.String" MaxLength="20"/>
+        <Property Name="COMPANY_CODE" Type="Edm.String" MaxLength="4"/>
+        <Property Name="MOBI_PORTAL_CODE" Type="Edm.String" MaxLength="2"/>
+        <Property Name="PAYMENT_TYPE" Type="Edm.String" MaxLength="20"/>
+        <Property Name="PAYMENT_SUB_TYPE" Type="Edm.String" MaxLength="30"/>
+        <Property Name="MERCHANT_ID" Type="Edm.String" MaxLength="20"/>
+        <Property Name="SAP_SUPPLIER_NUMBER" Type="Edm.String" MaxLength="10"/>
+        <Property Name="SAP_CUSTOMER_NUMBER" Type="Edm.String" MaxLength="10"/>
+        <Property Name="POSTING_DATE" Type="Edm.Date"/>
+        <Property Name="DOCUMENT_DATE" Type="Edm.Date"/>
+        <Property Name="BASELINE_DATE" Type="Edm.Date"/>
+        <Property Name="HOST_NAME" Type="Edm.String" MaxLength="15"/>
+        <Property Name="CURRENCY" Type="Edm.String" MaxLength="3"/>
+        <Property Name="HOST_MDR_AMOUNT" Type="Edm.Decimal" Precision="18" Scale="2"/>
+        <Property Name="MDR_REVENUE" Type="Edm.Decimal" Precision="18" Scale="2"/>
+        <Property Name="AR_PAYIN" Type="Edm.Decimal" Precision="18" Scale="2"/>
+        <Property Name="AP_PAYIN" Type="Edm.Decimal" Precision="18" Scale="2"/>
+        <Property Name="GL_ACCOUNT" Type="Edm.String" MaxLength="10"/>
+        <Property Name="DEBIT_CREDIT_INDICATOR" Type="Edm.String" MaxLength="1"/>
+        <Property Name="COST_CENTER" Type="Edm.String" MaxLength="10"/>
+        <Property Name="PROFIT_CENTER" Type="Edm.String" MaxLength="10"/>
+        <Property Name="DOCUMENT_TYPE" Type="Edm.String" MaxLength="2"/>
+        <Property Name="STATUS_CODE" Type="Edm.String" MaxLength="3"/>
+        <Property Name="CONSOL_STATUS" Type="Edm.String" MaxLength="3"/>
+        <Property Name="POST_DATE" Type="Edm.DateTimeOffset" Precision="7"/>
+        <Property Name="HTTP_STATUS" Type="Edm.Int32"/>
+        <Property Name="RETRY_COUNT" Type="Edm.Int32"/>
+        <Property Name="CREATED_BY" Type="Edm.String" MaxLength="50"/>
+        <Property Name="CREATED_TIMESTAMP" Type="Edm.DateTimeOffset" Precision="7"/>
+        <Property Name="CHANGED_BY" Type="Edm.String" MaxLength="50"/>
+        <Property Name="CHANGED_TIMESTAMP" Type="Edm.DateTimeOffset" Precision="7"/>
+      </EntityType>
+      <ComplexType Name="PayinConsolidationRunResult">
+        <Property Name="scenario" Type="Edm.String" MaxLength="40"/>
+        <Property Name="dryRun" Type="Edm.Boolean"/>
+        <Property Name="inputTransactions" Type="Edm.Int32"/>
+        <Property Name="skippedTransactions" Type="Edm.Int32"/>
+        <Property Name="glAccountMissing" Type="Edm.Int32"/>
+        <Property Name="bpMasterMissing" Type="Edm.Int32"/>
+        <Property Name="errorRecordsUpdated" Type="Edm.Int32"/>
+        <Property Name="headersCreated" Type="Edm.Int32"/>
+        <Property Name="lineItemsCreated" Type="Edm.Int32"/>
+        <Property Name="transactionsUpdated" Type="Edm.Int32"/>
+        <Property Name="consolRefIds" Type="Edm.String" MaxLength="5000"/>
+        <Property Name="consolidationErrorFile" Type="Edm.String" MaxLength="200"/>
+        <Property Name="message" Type="Edm.String" MaxLength="500"/>
+      </ComplexType>
+      <ComplexType Name="return_PayinConsolidationService_updateBatchPostingResults">
+        <Property Name="consolRefId" Type="Edm.String" MaxLength="50"/>
+        <Property Name="sapRefDocument" Type="Edm.String" MaxLength="20"/>
+        <Property Name="statusCode" Type="Edm.String" MaxLength="3"/>
+        <Property Name="httpStatus" Type="Edm.Int32"/>
+        <Property Name="errorDetail" Type="Edm.String" MaxLength="500"/>
+        <Property Name="message" Type="Edm.String" MaxLength="500"/>
+      </ComplexType>
+      <ComplexType Name="ap_PayinConsolidationService_updateBatchPostingResults_items">
+        <Property Name="consolRefId" Type="Edm.String" MaxLength="50"/>
+        <Property Name="sapRefDocument" Type="Edm.String" MaxLength="20"/>
+        <Property Name="statusCode" Type="Edm.String" MaxLength="3"/>
+        <Property Name="httpStatus" Type="Edm.Int32"/>
+        <Property Name="errorDetail" Type="Edm.String" MaxLength="255"/>
+      </ComplexType>
+      <Action Name="runPayinConsolidation" IsBound="false">
+        <Parameter Name="companyCode" Type="Edm.String" MaxLength="4"/>
+        <Parameter Name="postingDate" Type="Edm.Date"/>
+        <Parameter Name="documentDate" Type="Edm.Date"/>
+        <Parameter Name="baselineDate" Type="Edm.Date"/>
+        <Parameter Name="dryRun" Type="Edm.Boolean"/>
+        <ReturnType Type="PayinConsolidationService.PayinConsolidationRunResult"/>
+      </Action>
+      <Action Name="updateBatchPostingResults" IsBound="false">
+        <Parameter Name="items" Type="Collection(PayinConsolidationService.ap_PayinConsolidationService_updateBatchPostingResults_items)" Nullable="true"/>
+        <ReturnType Type="Collection(PayinConsolidationService.return_PayinConsolidationService_updateBatchPostingResults)" Nullable="true"/>
+      </Action>
+    </Schema>
+  </edmx:DataServices>
+</edmx:Edmx>

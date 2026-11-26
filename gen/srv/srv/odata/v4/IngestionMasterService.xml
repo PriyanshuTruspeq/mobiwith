@@ -1,0 +1,154 @@
+<?xml version="1.0" encoding="utf-8"?>
+<edmx:Edmx Version="4.0" xmlns:edmx="http://docs.oasis-open.org/odata/ns/edmx">
+  <edmx:Reference Uri="https://sap.github.io/odata-vocabularies/vocabularies/Common.xml">
+    <edmx:Include Alias="Common" Namespace="com.sap.vocabularies.Common.v1"/>
+  </edmx:Reference>
+  <edmx:Reference Uri="https://oasis-tcs.github.io/odata-vocabularies/vocabularies/Org.OData.Core.V1.xml">
+    <edmx:Include Alias="Core" Namespace="Org.OData.Core.V1"/>
+  </edmx:Reference>
+  <edmx:DataServices>
+    <Schema Namespace="IngestionMasterService" xmlns="http://docs.oasis-open.org/odata/ns/edm">
+      <Annotation Term="Core.Links">
+        <Collection>
+          <Record>
+            <PropertyValue Property="rel" String="author"/>
+            <PropertyValue Property="href" String="https://cap.cloud.sap"/>
+          </Record>
+        </Collection>
+      </Annotation>
+      <EntityContainer Name="EntityContainer">
+        <EntitySet Name="Master" EntityType="IngestionMasterService.Master"/>
+        <EntitySet Name="FileLogs" EntityType="IngestionMasterService.FileLogs"/>
+        <EntitySet Name="FileBatches" EntityType="IngestionMasterService.FileBatches"/>
+        <FunctionImport Name="getStatus" Function="IngestionMasterService.getStatus"/>
+        <ActionImport Name="triggerMasterIngestion" Action="IngestionMasterService.triggerMasterIngestion"/>
+        <ActionImport Name="replicateMasterStatusToAudit" Action="IngestionMasterService.replicateMasterStatusToAudit"/>
+        <ActionImport Name="lookupMerchant" Action="IngestionMasterService.lookupMerchant"/>
+      </EntityContainer>
+      <EntityType Name="Master">
+        <Key>
+          <PropertyRef Name="ID"/>
+        </Key>
+        <Property Name="ID" Type="Edm.String" MaxLength="20" Nullable="false"/>
+        <Property Name="AUDIT_ID" Type="Edm.String" MaxLength="36"/>
+        <Property Name="MOBI_PORTAL_CODE" Type="Edm.String" MaxLength="2"/>
+        <Property Name="SAP_COMPANY_CODE" Type="Edm.String" MaxLength="4"/>
+        <Property Name="TYPE" Type="Edm.String" MaxLength="20"/>
+        <Property Name="ADDRESS1" Type="Edm.String" MaxLength="255"/>
+        <Property Name="POSTAL_CODE" Type="Edm.String" MaxLength="10"/>
+        <Property Name="COUNTRY" Type="Edm.String" MaxLength="80"/>
+        <Property Name="COUNTRY_CODE" Type="Edm.String" MaxLength="2"/>
+        <Property Name="BUSINESS_REG_NO_TIN" Type="Edm.String" MaxLength="50"/>
+        <Property Name="MASTER_NAME" Type="Edm.String" MaxLength="40"/>
+        <Property Name="EXTERNAL_BP_NUMBER" Type="Edm.String" MaxLength="20"/>
+        <Property Name="BP_NUMBER" Type="Edm.String" MaxLength="10"/>
+        <Property Name="GROUPING" Type="Edm.String" MaxLength="4"/>
+        <Property Name="NAME" Type="Edm.String" MaxLength="40"/>
+        <Property Name="STREET" Type="Edm.String" MaxLength="60"/>
+        <Property Name="COUNTRY_REGION" Type="Edm.String" MaxLength="10"/>
+        <Property Name="BP_TAX_LONG_NUMBER" Type="Edm.String" MaxLength="50"/>
+        <Property Name="LANGUAGE" Type="Edm.String" MaxLength="2"/>
+        <Property Name="RECONCILIATION_ACCOUNT" Type="Edm.String" MaxLength="10"/>
+        <Property Name="CHECK_DUPLICATE_INVOICE_IND" Type="Edm.String" MaxLength="1"/>
+        <Property Name="PURCHASING_ORGANIZATION" Type="Edm.String" MaxLength="4"/>
+        <Property Name="GR_BASED_INVOICE_IND" Type="Edm.String" MaxLength="1"/>
+        <Property Name="BUSINESS_PARTNER_CATEGORY" Type="Edm.String" MaxLength="1"/>
+        <Property Name="BUSINESS_PARTNER_ROLE" Type="Edm.String" MaxLength="20"/>
+        <Property Name="SALES_ORGANIZATION" Type="Edm.String" MaxLength="4"/>
+        <Property Name="ACTIVE_FLAG" Type="Edm.String" MaxLength="1"/>
+        <Property Name="STATUS_CODE" Type="Edm.String" MaxLength="3"/>
+        <Property Name="FILE_ID" Type="Edm.String" MaxLength="64"/>
+        <Property Name="FILE_NAME" Type="Edm.String" MaxLength="100"/>
+        <Property Name="RECORD_NUMBER" Type="Edm.Int32"/>
+        <Property Name="BP_CREATION_DATE" Type="Edm.DateTimeOffset" Precision="7"/>
+        <Property Name="CREATED_BY" Type="Edm.String" MaxLength="100"/>
+        <Property Name="CREATED_TIMESTAMP" Type="Edm.DateTimeOffset" Precision="7"/>
+        <Property Name="CHANGED_BY" Type="Edm.String" MaxLength="100"/>
+        <Property Name="CHANGED_TIMESTAMP" Type="Edm.DateTimeOffset" Precision="7"/>
+      </EntityType>
+      <EntityType Name="FileLogs">
+        <Key>
+          <PropertyRef Name="AUDIT_ID"/>
+        </Key>
+        <Property Name="AUDIT_ID" Type="Edm.String" MaxLength="36" Nullable="false"/>
+        <Property Name="FILE_ID" Type="Edm.String" MaxLength="64"/>
+        <Property Name="FILE_NAME" Type="Edm.String" MaxLength="100"/>
+        <Property Name="FILE_PATH" Type="Edm.String" MaxLength="200"/>
+        <Property Name="FILE_SIZE_BYTES" Type="Edm.Int32"/>
+        <Property Name="FILE_HASH" Type="Edm.String" MaxLength="64"/>
+        <Property Name="ROW_COUNT_TOTAL" Type="Edm.Int32"/>
+        <Property Name="ROW_COUNT_VALID" Type="Edm.Int32"/>
+        <Property Name="ROW_COUNT_ERROR" Type="Edm.Int32"/>
+        <Property Name="STATUS" Type="Edm.String" MaxLength="30"/>
+        <Property Name="STATUS_CODE" Type="Edm.String" MaxLength="3"/>
+        <Property Name="ERROR_DETAIL" Type="Edm.String" MaxLength="500"/>
+        <Property Name="RECEIVED_AT" Type="Edm.DateTimeOffset" Precision="7"/>
+        <Property Name="PROCESS_START_AT" Type="Edm.DateTimeOffset" Precision="7"/>
+        <Property Name="PROCESS_END_AT" Type="Edm.DateTimeOffset" Precision="7"/>
+        <Property Name="CREATED_BY" Type="Edm.String" MaxLength="100"/>
+        <Property Name="CREATED_TIMESTAMP" Type="Edm.DateTimeOffset" Precision="7"/>
+        <Property Name="CHANGED_BY" Type="Edm.String" MaxLength="100"/>
+        <Property Name="CHANGED_TIMESTAMP" Type="Edm.DateTimeOffset" Precision="7"/>
+      </EntityType>
+      <EntityType Name="FileBatches">
+        <Key>
+          <PropertyRef Name="AUDIT_ID"/>
+          <PropertyRef Name="BATCH_NO"/>
+        </Key>
+        <Property Name="AUDIT_ID" Type="Edm.String" MaxLength="36" Nullable="false"/>
+        <Property Name="BATCH_NO" Type="Edm.Int32" Nullable="false"/>
+        <Property Name="FILE_NAME" Type="Edm.String" MaxLength="100"/>
+        <Property Name="START_INDEX" Type="Edm.Int32"/>
+        <Property Name="END_INDEX" Type="Edm.Int32"/>
+        <Property Name="STATUS" Type="Edm.String" MaxLength="30"/>
+        <Property Name="STATUS_CODE" Type="Edm.String" MaxLength="3"/>
+        <Property Name="TOTAL_RECORDS" Type="Edm.Int32"/>
+        <Property Name="SUCCESS_COUNT" Type="Edm.Int32"/>
+        <Property Name="ERROR_COUNT" Type="Edm.Int32"/>
+        <Property Name="START_TIME" Type="Edm.DateTimeOffset" Precision="7"/>
+        <Property Name="END_TIME" Type="Edm.DateTimeOffset" Precision="7"/>
+        <Property Name="ERROR_DETAIL" Type="Edm.String" MaxLength="255"/>
+      </EntityType>
+      <ComplexType Name="return_IngestionMasterService_triggerMasterIngestion">
+        <Property Name="filesProcessed" Type="Edm.Int32"/>
+        <Property Name="message" Type="Edm.String"/>
+        <Property Name="logs" Type="Collection(Edm.String)" Nullable="true"/>
+      </ComplexType>
+      <ComplexType Name="return_IngestionMasterService_replicateMasterStatusToAudit">
+        <Property Name="updated" Type="Edm.Int32"/>
+        <Property Name="message" Type="Edm.String"/>
+        <Property Name="merchantId" Type="Edm.String" MaxLength="20"/>
+        <Property Name="BP_NUMBER" Type="Edm.String" MaxLength="20"/>
+      </ComplexType>
+      <ComplexType Name="ap_IngestionMasterService_replicateMasterStatusToAudit_items">
+        <Property Name="ID" Type="Edm.String" MaxLength="20"/>
+        <Property Name="BP_NUMBER" Type="Edm.String" MaxLength="20"/>
+        <Property Name="POSTING_STATUS" Type="Edm.String" MaxLength="2"/>
+        <Property Name="STATUS_CODE" Type="Edm.String" MaxLength="3"/>
+        <Property Name="ERROR_DETAIL" Type="Edm.String" MaxLength="500"/>
+      </ComplexType>
+      <ComplexType Name="return_IngestionMasterService_lookupMerchant">
+        <Property Name="found" Type="Edm.Boolean"/>
+        <Property Name="countryCode" Type="Edm.String" MaxLength="2"/>
+        <Property Name="merchantName" Type="Edm.String" MaxLength="40"/>
+        <Property Name="activeFlag" Type="Edm.String" MaxLength="1"/>
+      </ComplexType>
+      <Function Name="getStatus" IsBound="false" IsComposable="false">
+        <ReturnType Type="Edm.String"/>
+      </Function>
+      <Action Name="triggerMasterIngestion" IsBound="false">
+        <ReturnType Type="IngestionMasterService.return_IngestionMasterService_triggerMasterIngestion"/>
+      </Action>
+      <Action Name="replicateMasterStatusToAudit" IsBound="false">
+        <Parameter Name="items" Type="Collection(IngestionMasterService.ap_IngestionMasterService_replicateMasterStatusToAudit_items)" Nullable="true"/>
+        <ReturnType Type="IngestionMasterService.return_IngestionMasterService_replicateMasterStatusToAudit"/>
+      </Action>
+      <Action Name="lookupMerchant" IsBound="false">
+        <Parameter Name="portalCode" Type="Edm.String" MaxLength="2"/>
+        <Parameter Name="companyCode" Type="Edm.String" MaxLength="4"/>
+        <Parameter Name="merchantId" Type="Edm.String" MaxLength="20"/>
+        <ReturnType Type="IngestionMasterService.return_IngestionMasterService_lookupMerchant"/>
+      </Action>
+    </Schema>
+  </edmx:DataServices>
+</edmx:Edmx>

@@ -1,0 +1,99 @@
+<?xml version="1.0" encoding="utf-8"?>
+<edmx:Edmx Version="4.0" xmlns:edmx="http://docs.oasis-open.org/odata/ns/edmx">
+  <edmx:Reference Uri="https://sap.github.io/odata-vocabularies/vocabularies/Common.xml">
+    <edmx:Include Alias="Common" Namespace="com.sap.vocabularies.Common.v1"/>
+  </edmx:Reference>
+  <edmx:Reference Uri="https://oasis-tcs.github.io/odata-vocabularies/vocabularies/Org.OData.Core.V1.xml">
+    <edmx:Include Alias="Core" Namespace="Org.OData.Core.V1"/>
+  </edmx:Reference>
+  <edmx:DataServices>
+    <Schema Namespace="IngestiontxnService" xmlns="http://docs.oasis-open.org/odata/ns/edm">
+      <Annotation Term="Core.Links">
+        <Collection>
+          <Record>
+            <PropertyValue Property="rel" String="author"/>
+            <PropertyValue Property="href" String="https://cap.cloud.sap"/>
+          </Record>
+        </Collection>
+      </Annotation>
+      <EntityContainer Name="EntityContainer">
+        <EntitySet Name="Audit" EntityType="IngestiontxnService.Audit"/>
+        <EntitySet Name="FileLogs" EntityType="IngestiontxnService.FileLogs"/>
+        <EntitySet Name="FileBatches" EntityType="IngestiontxnService.FileBatches"/>
+        <FunctionImport Name="getStatus" Function="IngestiontxnService.getStatus"/>
+        <ActionImport Name="triggerTransactionIngestion" Action="IngestiontxnService.triggerTransactionIngestion"/>
+      </EntityContainer>
+      <EntityType Name="Audit">
+        <Key>
+          <PropertyRef Name="AUDIT_ID"/>
+          <PropertyRef Name="AUDIT_LINE_ITEM"/>
+        </Key>
+        <Property Name="AUDIT_ID" Type="Edm.Guid" Nullable="false"/>
+        <Property Name="AUDIT_LINE_ITEM" Type="Edm.Int32" Nullable="false"/>
+        <Property Name="PROCESS_NAME" Type="Edm.String" MaxLength="50"/>
+        <Property Name="PROCESS_TYPE" Type="Edm.String" MaxLength="20"/>
+        <Property Name="MESSAGE_TYPE" Type="Edm.String" MaxLength="1"/>
+        <Property Name="STATUS_MESSAGE" Type="Edm.String" MaxLength="500"/>
+        <Property Name="CREATED_BY" Type="Edm.String" MaxLength="100"/>
+        <Property Name="CREATED_TIMESTAMP" Type="Edm.DateTimeOffset" Precision="7"/>
+      </EntityType>
+      <EntityType Name="FileLogs">
+        <Key>
+          <PropertyRef Name="AUDIT_ID"/>
+        </Key>
+        <Property Name="AUDIT_ID" Type="Edm.String" MaxLength="36" Nullable="false"/>
+        <Property Name="FILE_ID" Type="Edm.String" MaxLength="64"/>
+        <Property Name="FILE_NAME" Type="Edm.String" MaxLength="100"/>
+        <Property Name="FILE_PATH" Type="Edm.String" MaxLength="200"/>
+        <Property Name="FILE_SIZE_BYTES" Type="Edm.Int32"/>
+        <Property Name="FILE_HASH" Type="Edm.String" MaxLength="64"/>
+        <Property Name="ROW_COUNT_TOTAL" Type="Edm.Int32"/>
+        <Property Name="ROW_COUNT_VALID" Type="Edm.Int32"/>
+        <Property Name="ROW_COUNT_ERROR" Type="Edm.Int32"/>
+        <Property Name="STATUS" Type="Edm.String" MaxLength="30"/>
+        <Property Name="STATUS_CODE" Type="Edm.String" MaxLength="3"/>
+        <Property Name="ERROR_DETAIL" Type="Edm.String" MaxLength="500"/>
+        <Property Name="RECEIVED_AT" Type="Edm.DateTimeOffset" Precision="7"/>
+        <Property Name="PROCESS_START_AT" Type="Edm.DateTimeOffset" Precision="7"/>
+        <Property Name="PROCESS_END_AT" Type="Edm.DateTimeOffset" Precision="7"/>
+        <Property Name="CREATED_BY" Type="Edm.String" MaxLength="100"/>
+        <Property Name="CREATED_TIMESTAMP" Type="Edm.DateTimeOffset" Precision="7"/>
+        <Property Name="CHANGED_BY" Type="Edm.String" MaxLength="100"/>
+        <Property Name="CHANGED_TIMESTAMP" Type="Edm.DateTimeOffset" Precision="7"/>
+      </EntityType>
+      <EntityType Name="FileBatches">
+        <Key>
+          <PropertyRef Name="AUDIT_ID"/>
+          <PropertyRef Name="BATCH_NO"/>
+        </Key>
+        <Property Name="AUDIT_ID" Type="Edm.String" MaxLength="36" Nullable="false"/>
+        <Property Name="BATCH_NO" Type="Edm.Int32" Nullable="false"/>
+        <Property Name="FILE_NAME" Type="Edm.String" MaxLength="100"/>
+        <Property Name="START_INDEX" Type="Edm.Int32"/>
+        <Property Name="END_INDEX" Type="Edm.Int32"/>
+        <Property Name="STATUS" Type="Edm.String" MaxLength="30"/>
+        <Property Name="STATUS_CODE" Type="Edm.String" MaxLength="3"/>
+        <Property Name="TOTAL_RECORDS" Type="Edm.Int32"/>
+        <Property Name="SUCCESS_COUNT" Type="Edm.Int32"/>
+        <Property Name="ERROR_COUNT" Type="Edm.Int32"/>
+        <Property Name="START_TIME" Type="Edm.DateTimeOffset" Precision="7"/>
+        <Property Name="END_TIME" Type="Edm.DateTimeOffset" Precision="7"/>
+        <Property Name="ERROR_DETAIL" Type="Edm.String" MaxLength="255"/>
+      </EntityType>
+      <ComplexType Name="return_IngestiontxnService_triggerTransactionIngestion">
+        <Property Name="filesProcessed" Type="Edm.Int32"/>
+        <Property Name="message" Type="Edm.String"/>
+        <Property Name="logs" Type="Collection(Edm.String)" Nullable="true"/>
+      </ComplexType>
+      <Function Name="getStatus" IsBound="false" IsComposable="false">
+        <ReturnType Type="Edm.String"/>
+      </Function>
+      <Action Name="triggerTransactionIngestion" IsBound="false">
+        <ReturnType Type="IngestiontxnService.return_IngestiontxnService_triggerTransactionIngestion"/>
+      </Action>
+      <Annotations Target="IngestiontxnService.Audit/AUDIT_ID">
+        <Annotation Term="Core.ComputedDefaultValue" Bool="true"/>
+      </Annotations>
+    </Schema>
+  </edmx:DataServices>
+</edmx:Edmx>

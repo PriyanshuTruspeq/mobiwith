@@ -1,0 +1,98 @@
+{
+  "requires": {
+    "[hybrid]": {
+      "destinations": {
+        "binding": {
+          "type": "cf",
+          "apiEndpoint": "https://api.cf.us10-001.hana.ondemand.com",
+          "org": "MOBIVERSA PRIVATE LIMITED",
+          "space": "Mobi_dev_space",
+          "instance": "mobi-cap-destination-Mobi_dev_space",
+          "key": "mobi-cap-destination-Mobi_dev_space-key"
+        },
+        "kind": "destinations",
+        "vcap": {
+          "name": "destinations"
+        }
+      },
+      "auth": {
+        "binding": {
+          "type": "cf",
+          "apiEndpoint": "https://api.cf.us10-001.hana.ondemand.com",
+          "org": "MOBIVERSA PRIVATE LIMITED",
+          "space": "Mobi_dev_space",
+          "instance": "mobi-cap-xsuaa-Mobi_dev_space",
+          "key": "mobi-cap-xsuaa-Mobi_dev_space-key"
+        },
+        "kind": "xsuaa-auth",
+        "vcap": {
+          "name": "auth"
+        }
+      },
+      "db": {
+        "binding": {
+          "type": "cf",
+          "apiEndpoint": "https://api.cf.us10-001.hana.ondemand.com",
+          "org": "MOBIVERSA PRIVATE LIMITED",
+          "space": "Mobi_dev_space",
+          "instance": "mobi-cap-hdi-Mobi_dev_space",
+          "key": "mobi-cap-hdi-Mobi_dev_space-key"
+        },
+        "kind": "hana-cloud",
+        "vcap": {
+          "name": "db"
+        }
+      },
+      "hana": {
+        "binding": {
+          "type": "cf",
+          "apiEndpoint": "https://api.cf.us10-001.hana.ondemand.com",
+          "org": "MOBIVERSA PRIVATE LIMITED",
+          "space": "Mobi_dev_space",
+          "instance": "mobi-cap-hdi-Mobi_dev_space",
+          "key": "mobi-cap-hdi-Mobi_dev_space-key"
+        },
+        "kind": "hana-cloud",
+        "vcap": {
+          "name": "hana"
+        }
+      }
+    },
+    "[mocked]": {
+      "auth": {
+        "kind": "mocked",
+        "users": {
+          "trigger-user": {
+            "password": "trigger-pass",
+            "roles": [
+              "OperationsTrigger"
+            ]
+          },
+          "posting-user": {
+            "password": "posting-pass",
+            "roles": [
+              "PostingCallback"
+            ]
+          },
+          "job-user": {
+            "password": "job-pass",
+            "roles": [
+              "Jobs"
+            ]
+          },
+          "admin-user": {
+            "password": "admin-pass",
+            "roles": [
+              "Read",
+              "Admin",
+              "AdminMasterBP",
+              "OperationsTrigger",
+              "PostingCallback"
+            ]
+          },
+          "*": false
+        }
+      }
+    }
+  }
+}

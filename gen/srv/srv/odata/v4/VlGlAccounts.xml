@@ -1,0 +1,60 @@
+<?xml version="1.0" encoding="utf-8"?>
+<edmx:Edmx Version="4.0" xmlns:edmx="http://docs.oasis-open.org/odata/ns/edmx">
+  <edmx:Reference Uri="https://sap.github.io/odata-vocabularies/vocabularies/Common.xml">
+    <edmx:Include Alias="Common" Namespace="com.sap.vocabularies.Common.v1"/>
+  </edmx:Reference>
+  <edmx:Reference Uri="https://oasis-tcs.github.io/odata-vocabularies/vocabularies/Org.OData.Core.V1.xml">
+    <edmx:Include Alias="Core" Namespace="Org.OData.Core.V1"/>
+  </edmx:Reference>
+  <edmx:DataServices>
+    <Schema Namespace="VlGlAccounts" xmlns="http://docs.oasis-open.org/odata/ns/edm">
+      <Annotation Term="Core.Links">
+        <Collection>
+          <Record>
+            <PropertyValue Property="rel" String="author"/>
+            <PropertyValue Property="href" String="https://cap.cloud.sap"/>
+          </Record>
+        </Collection>
+      </Annotation>
+      <EntityContainer Name="EntityContainer">
+        <EntitySet Name="valuelookup" EntityType="VlGlAccounts.valuelookup"/>
+        <ActionImport Name="validateGLAccounts" Action="VlGlAccounts.validateGLAccounts"/>
+        <ActionImport Name="uploadExcelData" Action="VlGlAccounts.uploadExcelData"/>
+        <ActionImport Name="displayGLData" Action="VlGlAccounts.displayGLData" EntitySet="valuelookup"/>
+      </EntityContainer>
+      <EntityType Name="valuelookup">
+        <Key>
+          <PropertyRef Name="GUID"/>
+          <PropertyRef Name="GL_Accounts"/>
+        </Key>
+        <Property Name="GUID" Type="Edm.String" MaxLength="36" Nullable="false"/>
+        <Property Name="GL_Accounts" Type="Edm.String" MaxLength="8" Nullable="false"/>
+        <Property Name="COMPANY_CODE" Type="Edm.String" MaxLength="4"/>
+        <Property Name="PAYMENT_TYPE" Type="Edm.String" MaxLength="20"/>
+        <Property Name="PAYMENT_SUB_TYPE" Type="Edm.String" MaxLength="50"/>
+        <Property Name="HOST_NAME" Type="Edm.String" MaxLength="15"/>
+        <Property Name="TXN_AMOUNT" Type="Edm.String" MaxLength="1"/>
+        <Property Name="HOST_MDR_AMOUNT" Type="Edm.String" MaxLength="1"/>
+        <Property Name="HOST_FEE_PAYABLE" Type="Edm.String" MaxLength="1"/>
+        <Property Name="MOBI_MDR_AMOUNT" Type="Edm.String" MaxLength="1"/>
+        <Property Name="MDR_REVENUE" Type="Edm.String" MaxLength="1"/>
+        <Property Name="Status" Type="Edm.String" MaxLength="2"/>
+        <Property Name="CREATED_BY" Type="Edm.String" MaxLength="100"/>
+        <Property Name="CREATED_TIMESTAMP" Type="Edm.DateTimeOffset" Precision="7"/>
+        <Property Name="CHANGED_BY" Type="Edm.String" MaxLength="100"/>
+        <Property Name="CHANGED_TIMESTAMP" Type="Edm.DateTimeOffset" Precision="7"/>
+      </EntityType>
+      <Action Name="validateGLAccounts" IsBound="false">
+        <Parameter Name="glAccounts" Type="Collection(Edm.String)" Nullable="true"/>
+        <ReturnType Type="Collection(Edm.String)" Nullable="true"/>
+      </Action>
+      <Action Name="uploadExcelData" IsBound="false">
+        <Parameter Name="data" Type="Collection(VlGlAccounts.valuelookup)" Nullable="true"/>
+        <ReturnType Type="Edm.String"/>
+      </Action>
+      <Action Name="displayGLData" IsBound="false">
+        <ReturnType Type="Collection(VlGlAccounts.valuelookup)"/>
+      </Action>
+    </Schema>
+  </edmx:DataServices>
+</edmx:Edmx>

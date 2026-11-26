@@ -1,0 +1,90 @@
+<?xml version="1.0" encoding="utf-8"?>
+<edmx:Edmx Version="4.0" xmlns:edmx="http://docs.oasis-open.org/odata/ns/edmx">
+  <edmx:Reference Uri="https://oasis-tcs.github.io/odata-vocabularies/vocabularies/Org.OData.Capabilities.V1.xml">
+    <edmx:Include Alias="Capabilities" Namespace="Org.OData.Capabilities.V1"/>
+  </edmx:Reference>
+  <edmx:Reference Uri="https://sap.github.io/odata-vocabularies/vocabularies/Common.xml">
+    <edmx:Include Alias="Common" Namespace="com.sap.vocabularies.Common.v1"/>
+  </edmx:Reference>
+  <edmx:Reference Uri="https://oasis-tcs.github.io/odata-vocabularies/vocabularies/Org.OData.Core.V1.xml">
+    <edmx:Include Alias="Core" Namespace="Org.OData.Core.V1"/>
+  </edmx:Reference>
+  <edmx:DataServices>
+    <Schema Namespace="JournalEntryReversalService" xmlns="http://docs.oasis-open.org/odata/ns/edm">
+      <Annotation Term="Core.Links">
+        <Collection>
+          <Record>
+            <PropertyValue Property="rel" String="author"/>
+            <PropertyValue Property="href" String="https://cap.cloud.sap"/>
+          </Record>
+        </Collection>
+      </Annotation>
+      <EntityContainer Name="EntityContainer">
+        <EntitySet Name="ReversalAudit" EntityType="JournalEntryReversalService.ReversalAudit"/>
+        <ActionImport Name="syncReversedDocuments" Action="JournalEntryReversalService.syncReversedDocuments"/>
+      </EntityContainer>
+      <EntityType Name="ReversalAudit">
+        <Key>
+          <PropertyRef Name="AUDIT_ID"/>
+          <PropertyRef Name="AUDIT_LINE_ITEM"/>
+        </Key>
+        <Property Name="AUDIT_ID" Type="Edm.Guid" Nullable="false"/>
+        <Property Name="AUDIT_LINE_ITEM" Type="Edm.Int32" Nullable="false"/>
+        <Property Name="PROCESS_NAME" Type="Edm.String" MaxLength="50"/>
+        <Property Name="PROCESS_TYPE" Type="Edm.String" MaxLength="20"/>
+        <Property Name="MESSAGE_TYPE" Type="Edm.String" MaxLength="1"/>
+        <Property Name="STATUS_MESSAGE" Type="Edm.String" MaxLength="500"/>
+        <Property Name="CREATED_BY" Type="Edm.String" MaxLength="100"/>
+        <Property Name="CREATED_TIMESTAMP" Type="Edm.DateTimeOffset" Precision="7"/>
+      </EntityType>
+      <ComplexType Name="ReversalSyncResult">
+        <Property Name="runId" Type="Edm.String" MaxLength="36"/>
+        <Property Name="fromDate" Type="Edm.Date"/>
+        <Property Name="toDate" Type="Edm.Date"/>
+        <Property Name="read" Type="Edm.Int32"/>
+        <Property Name="moved" Type="Edm.Int32"/>
+        <Property Name="alreadyReversed" Type="Edm.Int32"/>
+        <Property Name="ignoredNonBtp" Type="Edm.Int32"/>
+        <Property Name="skipped" Type="Edm.Int32"/>
+        <Property Name="failed" Type="Edm.Int32"/>
+        <Property Name="transactionRows" Type="Edm.Int32"/>
+        <Property Name="headerRows" Type="Edm.Int32"/>
+        <Property Name="lineItemRows" Type="Edm.Int32"/>
+        <Property Name="auditDetailRows" Type="Edm.Int32"/>
+        <Property Name="reversedDocuments" Type="Collection(JournalEntryReversalService.ReversalSyncResult_reversedDocuments)" Nullable="true"/>
+        <Property Name="message" Type="Edm.String" MaxLength="500"/>
+      </ComplexType>
+      <ComplexType Name="ReversalSyncResult_reversedDocuments">
+        <Property Name="companyCode" Type="Edm.String" MaxLength="4"/>
+        <Property Name="consolidationRefId" Type="Edm.String" MaxLength="50"/>
+        <Property Name="originalDocument" Type="Edm.String" MaxLength="20"/>
+        <Property Name="reversalDocument" Type="Edm.String" MaxLength="20"/>
+        <Property Name="transactionRows" Type="Edm.Int32"/>
+        <Property Name="lineItemRows" Type="Edm.Int32"/>
+      </ComplexType>
+      <Action Name="syncReversedDocuments" IsBound="false">
+        <ReturnType Type="JournalEntryReversalService.ReversalSyncResult"/>
+      </Action>
+      <Annotations Target="JournalEntryReversalService.EntityContainer/ReversalAudit">
+        <Annotation Term="Capabilities.DeleteRestrictions">
+          <Record Type="Capabilities.DeleteRestrictionsType">
+            <PropertyValue Property="Deletable" Bool="false"/>
+          </Record>
+        </Annotation>
+        <Annotation Term="Capabilities.InsertRestrictions">
+          <Record Type="Capabilities.InsertRestrictionsType">
+            <PropertyValue Property="Insertable" Bool="false"/>
+          </Record>
+        </Annotation>
+        <Annotation Term="Capabilities.UpdateRestrictions">
+          <Record Type="Capabilities.UpdateRestrictionsType">
+            <PropertyValue Property="Updatable" Bool="false"/>
+          </Record>
+        </Annotation>
+      </Annotations>
+      <Annotations Target="JournalEntryReversalService.ReversalAudit/AUDIT_ID">
+        <Annotation Term="Core.ComputedDefaultValue" Bool="true"/>
+      </Annotations>
+    </Schema>
+  </edmx:DataServices>
+</edmx:Edmx>
